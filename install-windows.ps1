@@ -39,6 +39,7 @@ function ConvertTo-ClaudeDefinition {
     $modelMap = @{
         opus   = 'opus'
         sonnet = 'sonnet'
+        haiku  = 'haiku'
         swe    = 'haiku'
     }
     $frontmatter = [regex]::Match($Content, '\A---\r?\n(?<body>.*?)\r?\n---(?=\r?\n)', [System.Text.RegularExpressions.RegexOptions]::Singleline)
