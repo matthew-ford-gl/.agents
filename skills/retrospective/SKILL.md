@@ -2,7 +2,7 @@
 name: retrospective
 description: Post-task retrospective that extracts reusable learnings from what just happened and routes them to the right knowledge files. Distinct from /learn (which is manual) — retrospective actively reconstructs the session from artifacts and proposes specific file updates.
 argument-hint: "[task name, PR URL, or bug ID]"
-model: sonnet
+model: haiku
 ---
 You are running a post-task retrospective to capture reusable knowledge before context is lost.
 

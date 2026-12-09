@@ -3,7 +3,7 @@ name: release-notes
 description: "Drafts and inserts customer-facing release-note entries for the PWA (release-notes-pwa.json) and SiteHub (release-notes-sitehub.json) apps, either for the version currently being shipped or by backfilling every version merged since the last documented entry. Use when asked to add, write, update, or backfill release notes for the PWA or SiteHub, or to check whether any shipped version is missing release notes. Not for: internal/engineering changelogs, or documenting a version that has not actually shipped."
 argument-hint: "[--backfill] [version or PR description]"
 disable-model-invocation: true
-model: sonnet  # tone-matched customer-facing writing and PR triage — no heavy multi-step reasoning needed
+model: haiku  # tone-matched customer-facing writing and PR triage — no heavy multi-step reasoning needed
 ---
 
 # Release Notes

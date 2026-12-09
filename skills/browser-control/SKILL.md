@@ -1,6 +1,7 @@
 ---
 name: browser-control
 description: "Controls Chrome, Edge, and other Playwright browsers through scripted scenarios or an approved connection to an existing managed browser session. Use when asked to open a browser the agent can see and control, connect to signed-in tabs, test a UI flow, capture screenshots or accessibility snapshots, or inspect browser traffic. Not for: static HTML files on disk, build failures, backend-only debugging, or bypassing company browser and authentication policies."
+model: haiku
 ---
 
 # browser-control

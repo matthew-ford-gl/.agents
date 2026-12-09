@@ -15,6 +15,7 @@ when_to_use: >-
   Before calling the Agent tool. Trigger phrases: dispatch an agent, spawn a
   subagent, use subagents, fan out, parallelize with agents, delegate this
   search, research, or review, have an agent verify, run agents in parallel.
+model: sonnet
 ---
 
 # Dispatching subagents

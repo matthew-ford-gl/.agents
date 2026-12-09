@@ -1,7 +1,7 @@
 ---
 name: dotnet
 description: "Choose correct dotnet CLI invocations for solution discovery, locked-mode restore, build, format-check, full and filtered test runs, vulnerability audits, and package management. Use when working in a .NET repo and needing to build, test, format-check, restore, audit, add or list packages, or run a project — especially when the correct flag sequence would otherwise be rediscovered each time. Not for: .NET Framework-era msbuild/xbuild commands, project-specific business logic, or CI pipeline authoring."
-model: sonnet  # canonical command selection from a fixed table; no judgement beyond matching intent to a command
+model: haiku  # canonical command selection from a fixed table; no judgement beyond matching intent to a command
 ---
 
 # dotnet CLI playbook

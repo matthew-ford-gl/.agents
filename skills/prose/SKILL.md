@@ -21,6 +21,7 @@ when_to_use: >-
   post, announcement, draft, or email, write this in my voice, make this sound
   like me, does this sound like me. Not for writing a prompt, formatting for
   Slack or Notion, or code, comments, and docstrings.
+model: sonnet
 ---
 
 # write

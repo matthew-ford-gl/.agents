@@ -2,7 +2,7 @@
 name: ado-pr-actions
 description: "Reads and acts on Azure DevOps pull request review threads and comments — list threads, show a thread, post a top-level comment, reply to a thread, and resolve, reopen, close, or won't-fix a thread — by using Azure CLI safely. Use when asked to reply to PR comments, resolve or reopen review threads, list outstanding PR feedback, or post a comment on an Azure DevOps PR. Not for: creating a PR (use create-ado-pr), editing PR metadata (use update-ado-pr), reviewing a PR (use review-pr), or GitHub PRs."
 argument-hint: "<action> <ADO PR URL> [thread id / comment]"
-model: sonnet  # mechanical `az devops invoke` calls with fixed shapes; no synthesis or judgement beyond mapping intent to an action
+model: haiku  # mechanical `az devops invoke` calls with fixed shapes; no synthesis or judgement beyond mapping intent to an action
 ---
 
 # Azure DevOps PR Actions

@@ -1,6 +1,7 @@
 ---
 name: web-performance
 description: "Measure and improve browser loading and interaction performance for websites and web apps. Use when triaging Core Web Vitals, Lighthouse or PageSpeed findings, slow pages, LCP, CLS, INP, TTFB, long main-thread tasks, bundle size, images, fonts, CSS, caching, CDN delivery, hydration, or third-party script impact, including pre-launch web performance checks. Not for: visual-only UI review (use ui-review), browser automation or trace capture alone (use browser-control), backend query or API latency tuning, database optimisation, native apps, algorithmic micro-optimisation, or CI build speed."
+model: sonnet
 ---
 
 # Web Performance

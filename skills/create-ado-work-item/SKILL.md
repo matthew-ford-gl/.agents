@@ -2,7 +2,7 @@
 name: create-ado-work-item
 description: "Creates a well-formed Azure DevOps work item with reviewed title, type, description, acceptance criteria or custom fields, classification paths, assignment, and optional parent relation by using Azure CLI safely. Use when explicitly asked to create, file, or raise an ADO bug, story, task, or other work item. Not for: GitHub issues, updating existing work items, bulk imports, deleting items, or changing project process configuration."
 argument-hint: "<type> <title> [description/fields/parent]"
-model: swe
+model: haiku
 ---
 
 # Create Azure DevOps Work Item

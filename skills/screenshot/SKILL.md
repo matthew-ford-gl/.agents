@@ -1,6 +1,7 @@
 ---
 name: screenshot
 description: Capture and summarize screenshots from the local desktop, active window, or a named window. Use when the user asks for a screenshot, screen capture, active-window capture, visual inspection of the current screen, or named-window screenshot. Not for browser-page screenshots when browser or ui-review tools are already controlling a page.
+model: haiku
 ---
 
 # screenshot

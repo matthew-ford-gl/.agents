@@ -1,6 +1,7 @@
 ---
 name: web-accessibility
 description: "Build and review accessible web interfaces against WCAG 2.2 Level AA. Use when creating or changing HTML, JSX, TSX, Vue, Svelte, forms, navigation, dialogs, menus, tables, interactive components, keyboard behaviour, focus management, ARIA, contrast, motion, touch targets, media alternatives, or screen-reader announcements; also use for WCAG audits and pre-launch web checks. Not for: visual-only screenshot critique (use ui-review), browser automation or accessibility-tree capture alone (use browser-control), backend-only work, APIs, CLIs, native apps, or non-UI code."
+model: sonnet
 ---
 
 # Web Accessibility
