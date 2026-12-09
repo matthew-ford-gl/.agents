@@ -1,7 +1,7 @@
 ---
 name: version-bump
 description: "Bump a version field (patch by default) in the repo's version-bearing files, commit on a new branch, and open a PR. Use when asked to increment, bump, or update patch/minor/major versions — including phrasings like 'increment the patch version', 'bump versions and PR it', or 'do a version bump on a new branch'. Not for: releasing/tagging pipelines, changelog generation (use release-notes), or dependency version updates (use the package manager)."
-model: sonnet  # mechanical find-edit-branch-PR flow; the only judgement is which files the user meant
+model: haiku  # mechanical find-edit-branch-PR flow; the only judgement is which files the user meant
 ---
 
 # Version bump

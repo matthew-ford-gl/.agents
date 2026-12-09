@@ -2,7 +2,7 @@
 name: update-ado-pr
 description: "Updates the title, Markdown description, draft state, reviewers, or linked work items of an existing Azure DevOps pull request by using Azure CLI safely. Use when explicitly asked to edit, revise, or add metadata to an ADO PR. Not for: creating, reviewing, abandoning, completing, merging, or enabling auto-complete on pull requests."
 argument-hint: "<PR ID> [title/description/draft/reviewers/work items]"
-model: swe
+model: haiku
 ---
 
 # Update Azure DevOps PR

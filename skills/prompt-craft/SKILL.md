@@ -16,6 +16,7 @@ when_to_use: >-
   "system prompt for", "review this prompt", "audit this prompt", "why does
   my prompt fail", "migrate this prompt", "prompt engineering".
 argument-hint: "[prompt text | file path | review <target>]"
+model: opus
 ---
 
 # prompt — Claude-first prompt design and review

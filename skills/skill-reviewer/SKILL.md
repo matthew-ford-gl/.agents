@@ -10,7 +10,7 @@ description: >-
   scratch (use skill-creator) and not for live trigger/eval testing
   (static rule-checking only).
 argument-hint: "[skill-name | path] (empty = whole skills/ library)"
-model: sonnet  # rule-checking against a fixed, already-loaded ruleset is reasoning-bound, not knowledge-bound — sonnet is sufficient and keeps cost down across up to 8 parallel per-skill passes
+model: haiku  # rule-checking against a fixed, already-loaded ruleset is reasoning-bound, not knowledge-bound — haiku is sufficient and keeps cost down across up to 8 parallel per-skill passes
 ---
 
 # Skill Reviewer

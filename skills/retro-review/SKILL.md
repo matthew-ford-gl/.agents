@@ -2,6 +2,7 @@
 name: retro-review
 description: "Reads the retro findings ledger (~/.agents/session-findings.md), picks the entries that apply to the current repo, and applies them: updates the repo's AGENTS.md with verified [AGENTS-MD] findings and reports the other routes. Use when asked to 'apply retro findings', 'update this repo from the ledger', 'review session findings here', or 'sync AGENTS.md from retro'. Not for: logging new findings (use retro), post-task artifact reconstruction (use retrospective), or implementing skill/agent/hook fixes for unrelated repos."
 argument-hint: "[optional repo name or path filter]"
+model: haiku
 ---
 
 # Retro-review — apply the ledger to the current repo

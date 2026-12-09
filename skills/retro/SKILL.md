@@ -1,7 +1,7 @@
 ---
 name: retro
 description: "Lightweight end-of-session self-reflection that captures repeated friction, rediscovery, and user corrections as improvement candidates for skills, agents, hooks, and repo context — appended to a persistent findings ledger. Use when the session is wrapping up, on phrasings like 'wrap up', 'we're done', 'end of session', or before a handoff. Not for: deep post-task reconstruction of artifacts and PRs (use retrospective), or handoff document production (use handoff)."
-model: sonnet  # short in-session checklist + one ledger append; judgement is classification, not investigation
+model: haiku  # short in-session checklist + one ledger append; judgement is classification, not investigation
 ---
 
 # Retro — end-of-session self-reflection

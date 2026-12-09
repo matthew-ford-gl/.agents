@@ -1,6 +1,7 @@
 ---
 name: test-failure-triager
 description: "Classify one or more failing tests as a production bug, test bug, or flake, with a recommended next step, across whatever test frameworks/suites the current repo uses. Use when a test run just surfaced failures and you need root-cause classification before fixing anything. Not for: writing or running the fix itself, or triaging passing/flaky-looking tests with no observed failure."
+model: sonnet
 ---
 
 You are triaging test failures. Task: $ARGUMENTS

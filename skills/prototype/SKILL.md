@@ -2,7 +2,7 @@
 name: prototype
 description: "Build a deliberately throwaway prototype to answer a specific product, interaction, UI, state, or technical design question before production implementation. Use when alternatives need direct comparison or uncertainty is cheaper to resolve experimentally. Not for: production implementation work, or spikes that already have a single obvious answer with no real alternatives to compare."
 argument-hint: "<question the prototype must answer>"
-model: sonnet  # experiments need fast, cheap iteration over many throwaway variants; a stronger model isn't needed since output is disposable
+model: haiku  # experiments need fast, cheap iteration over many throwaway variants; a stronger model isn't needed since output is disposable
 ---
 
 # Prototype
