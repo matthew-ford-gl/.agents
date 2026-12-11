@@ -259,6 +259,8 @@ Wait for human response before proceeding.
 - **Stop**: report artifact locations and exit.
 - **Accept**: proceed to Phase I.
 
+Complete when the human has chosen Accept, Re-discuss, or Stop.
+
 ---
 
 ## Phase I: Record the Accepted Architectural Decision
