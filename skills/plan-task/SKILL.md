@@ -236,6 +236,7 @@ integrated, independently verifiable increment rather than a horizontal layer. I
 - Public test seam and red-green order
 - Expected files or subsystem, without prescribing unsupported implementation details
 - Blocking ticket IDs; use `none` when independent
+- PR assignment: which PR/stage delivers it (default: one PR for all tickets; split only when DECISION.md requires stages)
 - Rollback or migration constraint when applicable
 - Definition of done with a runnable verification result
 
@@ -257,7 +258,7 @@ Wait for human response before proceeding.
 
 - **Re-discuss**: note the concern, stop. The human can run `/review-plans {task-slug}-implementation.md` for a quick adversarial check, or describe what to reconsider.
 - **Stop**: report artifact locations and exit.
-- **Accept**: proceed to Phase I.
+- **Accept**: proceed to Phase I. For a staged plan, record the accepted scope (all stages, or only the stages the human names) as `ACCEPTED SCOPE`.
 
 Complete when the human has chosen Accept, Re-discuss, or Stop.
 

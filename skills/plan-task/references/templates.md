@@ -52,6 +52,7 @@ Deferred: {anything explicitly out of scope}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Options:
   [A] Accept — continue into the Orchestrator workflow (inline) to implement and raise a PR
+      (staged plan: say which stages, e.g. "A stage 1" or "A all")
   [R] Re-discuss — describe what you want reconsidered
   [S] Stop here — take the plan and implement separately
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -79,7 +80,8 @@ ARTIFACTS (absolute paths; read each section only when the step needs it, do not
 - Refined plan: {task-slug}-implementation.md
 - Binding decision: {task-slug}-DECISION.md
 - Analysts: {task-slug}-compatibility.md, -test-strategy.md, -impact.md
-- Tickets: {task-slug}-tickets.md
+- Tickets: {task-slug}-tickets.md (with PR/stage per ticket)
+- ACCEPTED SCOPE: {single PR | stages accepted}; follow the Orchestrator's "Multi-PR (staged) plans" section when staged
 - Domain model: {task-slug}-domain-model.md and updated files, or `No active model change`
 - ADR: {new ADR path, or `Not required`}
 ```

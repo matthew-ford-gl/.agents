@@ -68,6 +68,25 @@ strategic decision has already been debated and accepted by the human. In this c
 
 All other steps run according to the resulting complexity classification.
 
+## Multi-PR (staged) plans
+
+When the accepted plan splits delivery into stages or stacked PRs, run steps 4-5 once over the
+whole plan, then run steps 6-11's per-PR work once per PR, in the plan's order:
+
+- **Scope:** deliver only the stages the human accepted (the input's `ACCEPTED SCOPE`). Anything
+  else stays deferred; do not start it.
+- **Per PR:** its own branch (stacked on the previous stage's branch when the plan says so),
+  tickets, step 7a gate, `diff.patch` under `<context_dir>/<stage>/`, step 8 diff-stage reviewers,
+  step 9 PR, step 10 `land-pr`. Open each PR against the base the plan names.
+- **Stage gates:** any review the plan requires before the next stage (e.g. extra `guardian` and
+  `security-analyst` passes on a signer diff) runs against that stage's diff and must be
+  APPROVED before the next stage starts. BLOCKED follows step 5's blocker rules.
+- **Context:** after each PR, write `<context_dir>/execution-state.md` (stage done, PR URL,
+  verdicts, branch, next ticket) and drop that stage's diffs and reviewer text from working
+  context (step 5b applies to each stage). If context is heavy, STOP at the stage boundary and
+  tell the human to resume in a fresh session from that file.
+- **Report:** step 11 lists every PR with its own reviewer verdicts and `land-pr` verdict.
+
 ## Path resolution
 For each agent, resolve its file by checking, in order, and using the first that exists:
 `.devin/agents/<name>/AGENT.md` → `.claude/agents/<name>.md` →
