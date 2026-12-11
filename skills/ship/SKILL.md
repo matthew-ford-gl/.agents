@@ -18,7 +18,9 @@ for decisions that change the accepted mandate.
 2. Read repository `.claude/CLAUDE.md` when present.
 3. Scan `.context/index.md` when present and load matching project guidance.
 4. Inspect the task's likely code boundaries, contracts, persistence, deployment units, and recent
-   history. Do not perform full implementation analysis merely to classify the route.
+   history using directory listings, targeted greps, and git status/log. Keep this shallow: do not
+   read ADRs, whole modules, or full entities merely to classify the route. Delegated agents read
+   those themselves, and anything read here is re-sent on every later turn of this session.
 5. When the task spans several repositories or applies one config, rule, or script across them,
    inspect each target repo's real layout (pipeline files, triggers, existing config) before
    designing the shared solution. Do not assume the targets share one structure.
