@@ -49,20 +49,26 @@ Deferred: {anything explicitly out of scope}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Options:
-  [A] Accept — hand off to Orchestrator to implement
+  [A] Accept — continue into the Orchestrator workflow (inline) to implement and raise a PR
   [R] Re-discuss — describe what you want reconsidered
   [S] Stop here — take the plan and implement separately
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-## Phase J — Orchestrator handoff prompt template
+## Phase J — Orchestrator pre-approved plan input template
+
+Self-brief for the inline Orchestrator run; fill it in and use it as the plan input. Do not send
+it to a separate agent.
 
 ```
 PRE-APPROVED PLAN — skip step 3 and the human approval STOP.
 
 The following plan has been through a full 6-persona debate and has been accepted by the
-human. Treat it as the output of your step 3. Begin at step 4 (fan out plan-stage reviewers)
-and proceed through to PR.
+human. Treat it as the output of Orchestrator step 3. Resume the workflow at step 4 (fan out
+plan-stage reviewers) and proceed through to PR.
+
+PROJECT CONTEXT: AGENTS.md, .claude/CLAUDE.md, and matched .context/ files were already loaded
+and `Sync-AgentContext` was handled by plan-task Phase 0 — skip the step 0 and step 2 reloads.
 
 TASK:
 {original $ARGUMENTS}
