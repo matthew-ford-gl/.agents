@@ -6,6 +6,22 @@ model: sonnet
 
 # Orchestrator Workflow
 
+## Role and nesting rule
+
+You are a **coordinator that runs in the top-level (parent) session only** — never as a
+subagent. Devin CLI subagents cannot spawn subagents, so a nested Orchestrator cannot fan out
+reviewers or implementers and its blockers are invisible to the human.
+
+- **Guard:** if you were launched via `run_subagent`/`Task` or have no `run_subagent`/`Task`
+  tool, STOP immediately and report: "Orchestrator must run in the parent session — re-run
+  inline." Do not attempt a degraded run.
+- Subagents are exactly one level deep: implementers (step 6), reviewers (steps 4, 7b, 8), and
+  `pr-fixer`/`code-reviewer` inside land-pr. Nothing you spawn may be expected to spawn.
+- Big or contested decisions: run the `director` framework inline (read its AGENT.md, as
+  `plan-task` Phase F does). Never delegate a decision to a child.
+- Every blocker/STOP is stated in the parent chat with evidence. After each dispatch and each
+  return, print one status line (agent, ticket/reviewer, outcome) so the human can follow.
+
 ## Agents
 
 Plan-stage reviewers — standard workflow (5):
@@ -51,6 +67,25 @@ strategic decision has already been debated and accepted by the human. In this c
 - Any DECISION.md rollout plan and rollback conditions carry forward into step 9 (PR description)
 
 All other steps run according to the resulting complexity classification.
+
+## Multi-PR (staged) plans
+
+When the accepted plan splits delivery into stages or stacked PRs, run steps 4-5 once over the
+whole plan, then run steps 6-11's per-PR work once per PR, in the plan's order:
+
+- **Scope:** deliver only the stages the human accepted (the input's `ACCEPTED SCOPE`). Anything
+  else stays deferred; do not start it.
+- **Per PR:** its own branch (stacked on the previous stage's branch when the plan says so),
+  tickets, step 7a gate, `diff.patch` under `<context_dir>/<stage>/`, step 8 diff-stage reviewers,
+  step 9 PR, step 10 `land-pr`. Open each PR against the base the plan names.
+- **Stage gates:** any review the plan requires before the next stage (e.g. extra `guardian` and
+  `security-analyst` passes on a signer diff) runs against that stage's diff and must be
+  APPROVED before the next stage starts. BLOCKED follows step 5's blocker rules.
+- **Context:** after each PR, write `<context_dir>/execution-state.md` (stage done, PR URL,
+  verdicts, branch, next ticket) and drop that stage's diffs and reviewer text from working
+  context (step 5b applies to each stage). If context is heavy, STOP at the stage boundary and
+  tell the human to resume in a fresh session from that file.
+- **Report:** step 11 lists every PR with its own reviewer verdicts and `land-pr` verdict.
 
 ## Path resolution
 For each agent, resolve its file by checking, in order, and using the first that exists:
@@ -116,7 +151,8 @@ session, and readable by the coordinator and subagents.
 
 ## Steps
 
-0. Load the project-level ground rules before doing anything else:
+0. Load the project-level ground rules before doing anything else (skip any item the caller —
+   e.g. `ship` or `plan-task` — states is already loaded in this session):
 
    - Read the repository root `AGENTS.md`. Treat its instructions as mandatory for branch
      strategy, versioning, validation, and PR targeting.
@@ -276,13 +312,27 @@ session, and readable by the coordinator and subagents.
 
 6. Before editing, verify the current branch complies with `AGENTS.md`. Never implement
    directly on a protected or integration branch. Create the required task branch from the
-   mandated base if the current branch is unsuitable. Then implement the changes, addressing
-   all reviewer feedback. For feature and bug-fix work, use the host's Skill mechanism to
-   invoke `tdd`; if unavailable, resolve its SKILL.md with project-before-user precedence and
-   follow it inline. Execute an accepted tracer-bullet ticket graph in dependency order, pass
-   each ticket as the TDD task slice, and complete one red-green-refactor vertical slice at a
-   time. If a task has no executable behaviour to test (for example, documentation-only work),
-   state why TDD does not apply rather than manufacturing a test.
+   mandated base if the current branch is unsuitable. Then **delegate implementation to
+   implementer subagents; do not write production code yourself** (trivial glue such as
+   merge-conflict fixes or gate-driven one-liners excepted).
+
+   Implementer dispatch (Devin CLI: `run_subagent`, `profile: "subagent_general"`, foreground
+   unless tickets are file-disjoint; Claude Code: general `Task`):
+   - One implementer per ticket, in dependency order. Merge tickets only when they touch the
+     same files and total under ~3 files; never more than 3 tickets per implementer. For a
+     plan with no ticket graph, split by cohesive slice with the same cap.
+   - File-disjoint independent tickets may run in parallel; otherwise run sequentially.
+   - Brief (paths, not inlined content): ticket text and acceptance criteria, absolute
+     worktree path and branch, `<context_dir>/plan.md`, applicable `standards/`, relevant
+     reviewer feedback, and the instruction to use the `tdd` skill (or follow its SKILL.md
+     inline) for one red-green-refactor slice at a time. If no executable behaviour exists
+     (e.g. docs-only), tell it to state why TDD does not apply.
+   - Contract back: commit SHA (or "no commit"), files changed, tests run and result,
+     blockers. Implementers commit to the shared branch; they never push, open PRs, or spawn.
+   - Between dispatches, verify `git status` is clean and the ticket's tests pass; a failed
+     or blocked implementer is surfaced in the parent chat before continuing. Re-brief with
+     the exact failure at most twice, then STOP with both attempts.
+   - Reviewers and gates remain yours; implementers never review their own work.
 
 7a. **Reproduce the full CI gate locally — do not proceed with a red gate.**
     The CI file is the single source of truth; never maintain or consult a
@@ -379,9 +429,9 @@ session, and readable by the coordinator and subagents.
 
     `land-pr` has `disable-model-invocation: true`, so it cannot be invoked via the Skill
     tool from here (same constraint the skill itself documents for `merge-default-branch`).
-    Resolve `skills/land-pr/SKILL.md` using project-before-user precedence (repo-local
-    `.claude/skills/land-pr/SKILL.md` before `~/.claude/skills/land-pr/SKILL.md` /
-    `~/.agents/skills/land-pr/SKILL.md`) and follow its phases directly against the PR you
+    Resolve `land-pr` using project-before-user precedence:
+    `.devin/skills/land-pr/SKILL.md` → `.claude/skills/land-pr/SKILL.md` →
+    `~/.agents/skills/land-pr/SKILL.md` → `~/.claude/skills/land-pr/SKILL.md` and follow its phases directly against the PR you
     just opened, staying within the authorization this orchestrator run already has to
     commit, push, and requeue CI on this PR's own branch:
 
@@ -408,11 +458,9 @@ session, and readable by the coordinator and subagents.
 
 11. **Final report to the caller — always include reviewer verdicts.**
 
-    Your terminal message back to whoever invoked you (human or parent skill/agent) is the
-    only record they will have of this run. This matters most when you were launched as a
-    background subagent (e.g. via `run_subagent` with `is_background: true`): the caller
-    cannot see your intermediate tool calls or the individual reviewer sub-sessions, and once
-    you finish, your session is not resumable — anything you don't state explicitly is lost.
+    Your terminal message to the human (or parent skill) must state every reviewer verdict
+    explicitly. You run inline in the parent session (see "Role and nesting rule"), so the
+    human can also see dispatches — but the final report is still the durable record.
 
     The final report must include, regardless of invocation mode:
     - **Complexity classification**: SIMPLE or STANDARD, with one-line reasoning. For SIMPLE,
