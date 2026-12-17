@@ -64,10 +64,37 @@ For **DIRECT**, resolve Orchestrator using project-before-user precedence:
 that workflow with `$ARGUMENTS` and the loaded project context. Orchestrator owns the plan approval
 gate and all subsequent execution.
 
-**Nesting rule (all routes):** Orchestrator, Director, and `plan-task`'s phases run in this
-parent session. Only `domain-modeller`, the Phase B analysts, discussion personas, reviewers,
-per-ticket implementers, and `pr-fixer`/`code-reviewer` inside `land-pr` are subagents, and they never spawn. Never launch the Orchestrator via `run_subagent`/`Task`; on
-STRATEGIC, `plan-task` Phase J runs it inline. Any blocker is reported in this chat.
+**Nesting rule (all routes):** The parent is a thin coordinator. Orchestrator and `plan-task`
+phases run in the parent, but all heavy work is a child: `domain-modeller`, Phase B analysts,
+discussion personas, reviewers, per-ticket implementers, long-running commands, and
+`pr-fixer`/`code-reviewer` inside `land-pr`. Children never spawn. Never launch the Orchestrator
+via `run_subagent`/`Task`; on STRATEGIC, `plan-task` Phase J runs it. Any blocker is reported in
+this chat.
+
+## Parent context contract (all routes)
+
+The parent holds only paths, verdicts, and a state file. Everything else stays out of its context.
+
+1. **Budget.** Children write full output to files under the work directory and return at most
+   10 lines: the file path plus a `VERDICT:` line. The parent never reads a child's full report;
+   it reads the first line (`VERDICT:`) of the verdict file. Put this cap in every child brief.
+2. **Banned reads.** The parent does not read source files, `AGENT.md`/`AGENTS.md` files other
+   than the Director's, analyst files, ADRs, or large instruction files. Pass paths to children.
+3. **Phase handoff is mandatory.** Planning is one session that ends at the human acceptance
+   gate with all artifacts on disk. Execution is a new session started from
+   `execution-state.md`. At the gate, write that file, tell the user to start execution from it,
+   and stop. Do not continue into execution in the planning session.
+4. **Execution loop.** One child per ticket, driven by `execution-state.md`. Per ticket the
+   parent: dispatches the child, verifies with one command, appends at most 3 lines to the state
+   file (ticket, result, commit/path), and drops everything else. Reviewers are separate children
+   that write verdict files.
+5. **Director.** A child synthesises a digest of at most 40 lines of the R1 and R2 positions;
+   the parent reads only that digest as the Director's input.
+6. **Long-running work.** Any command expected to exceed 10 minutes (full backend test run,
+   restore wait, large build) runs in a child, never the parent. The child returns pass/fail,
+   the log path, and the failing test names only.
+7. **Fixed cost.** The skill catalogue and rule files are re-sent every turn. For orchestrator
+   sessions, prefer a trimmed skills and rules list where the host allows it.
 
 If a workflow file resolves in none of the listed locations, report the missing workflow and stop
 rather than improvising the pipeline.
