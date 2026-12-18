@@ -284,6 +284,9 @@ Complete when the ADR file exists and its path is recorded in the Phase J input 
 
 ## Phase J: Orchestrator Execution (inline)
 
+**Invoked from `ship`:** do not run this phase here. After acceptance, write `execution-state.md`
+per `ship` section 4 and stop; this phase runs in the new execution session.
+
 **Run the Orchestrator inline in this session. Do NOT launch it via `run_subagent`/`Task`.**
 A nested Orchestrator cannot spawn its own reviewers or implementers (Devin CLI subagents cannot
 spawn), and its blockers become invisible to the human.

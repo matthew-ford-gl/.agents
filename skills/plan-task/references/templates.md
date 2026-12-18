@@ -52,6 +52,7 @@ Deferred: {anything explicitly out of scope}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Options:
   [A] Accept — continue into the Orchestrator workflow (inline) to implement and raise a PR
+      (when invoked from `ship`: write execution-state.md and stop; execution is a new session)
       (staged plan: say which stages, e.g. "A stage 1" or "A all")
   [R] Re-discuss — describe what you want reconsidered
   [S] Stop here — take the plan and implement separately
