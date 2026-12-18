@@ -9,20 +9,7 @@ if [[ ! -f "$MAC_UNINSTALLER" ]]; then
     exit 1
 fi
 
-# Default the uninstall target to the WSL home directory so it matches
-# install-wsl.sh even when the repo lives on a Windows-mounted drive.
-TARGET_DIR="$HOME"
-USER_FLAGS=()
-
-for arg in "$@"; do
-    case "$arg" in
-        --devin|--claude)
-            USER_FLAGS+=("$arg")
-            ;;
-        *)
-            TARGET_DIR="$arg"
-            ;;
-    esac
-done
-
-exec "$MAC_UNINSTALLER" "$TARGET_DIR" "${USER_FLAGS[@]}"
+# Default the target to the WSL home directory so a checkout on a
+# Windows-mounted drive (e.g. /mnt/c/Users/<you>/.agents) still uninstalls
+# into the Linux filesystem where Devin CLI expects it.
+exec "$MAC_UNINSTALLER" "${1:-$HOME}"

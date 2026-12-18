@@ -11,10 +11,9 @@ been passed to you:
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the routes you
    will touch. Treat repository instructions as mandatory.
-2. If `.claude/CLAUDE.md` exists in the repo root, read it.
-3. If `.context/index.md` exists, scan it for keywords matching the UI/accessibility domain and
+2. If `.context/index.md` exists, scan it for keywords matching the UI/accessibility domain and
    load every matched standard, playbook, and convention file into your context.
-4. Pass all loaded context to any subagents you spawn.
+3. Pass all loaded context to any subagents you spawn.
 
 If the project does not have these files, continue with your generic workflow.
 
@@ -59,17 +58,13 @@ Diff-stage reviewers (run against the actual diff after tests pass):
 ## Path resolution
 
 For each agent, resolve its file by checking, in order, and using the first that exists:
-`.devin/agents/<name>/AGENT.md` → `.claude/agents/<name>.md` →
-`~/.agents/agents/<name>/AGENT.md` → `~/.claude/agents/<name>.md`.
+`.devin/agents/<name>/AGENT.md` → `~/.agents/agents/<name>/AGENT.md`.
 
 ## Spawning mechanism
 
-Detect which runtime you are in and use its native mechanism for parallel reviewers —
-"Task" is not a universal name.
+Use the Devin CLI mechanism for parallel reviewers.
 
-- **Claude Code**: spawn each reviewer as a `Task` tool call with `subagent_type` set to
-  the agent's `name`.
-- **Devin CLI**: spawn each reviewer with the `run_subagent` tool, `profile: "<name>"`,
+- Spawn each reviewer with the `run_subagent` tool, `profile: "<name>"`,
   `is_background: true` for every reviewer at once, then collect each with `read_subagent`
   (`block: true`) once all have been launched.
   - **Profile fallback**: if a named profile is rejected as unrecognized (i.e. the agent
@@ -81,9 +76,6 @@ Detect which runtime you are in and use its native mechanism for parallel review
   - If a reviewer still fails after the fallback attempt, do not silently absorb that
     reviewer's persona into your own reasoning as a substitute — end the attempt as a
     failed attempt (per Loop safety) and note the missing profile.
-- **Other hosts**: use whatever native parallel-subagent primitive is available. If none
-  exists, say explicitly that a reviewer is being run inline rather than presenting inline
-  reasoning as if it were an independent review.
 
 This loop runs unattended (see Loop safety below), so agent teams are not appropriate here
 even where available — teams expect a human to interact with teammates directly.
@@ -297,7 +289,7 @@ L5 path B). Do not STOP.
 **F7a (step 7a). Reproduce the full CI gate locally.** The CI file is the
 single source of truth; never consult a copied list of gates. Resolve in order:
 
-1. If CLAUDE.md names a single local-CI command (e.g. `npm run verify`,
+1. If `AGENTS.md` names a single local-CI command (e.g. `npm run verify`,
    `make verify`), run that — it is assumed to call the same commands CI calls.
 2. Otherwise, locate the CI definition — `.github/workflows/*.yml`,
    `azure-pipelines.yml`, `.gitlab-ci.yml`, `bitbucket-pipelines.yml`. Read
@@ -309,7 +301,7 @@ If a gate cannot run locally (e.g. E2E needs services), start the services if
 you can; otherwise record which gate was not run and why in the final PR notes —
 never silently skip. Fix any failure and re-run before continuing.
 
-If no CI file exists and CLAUDE.md names no command, end this attempt as a
+If no CI file exists and `AGENTS.md` names no command, end this attempt as a
 failed attempt with reason "no CI definition found".
 
 **F7b (step 7b).** Generate the diff (`git diff` against the base branch). Collect all test

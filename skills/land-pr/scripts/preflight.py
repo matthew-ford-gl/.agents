@@ -16,9 +16,7 @@ def run(*args):
 def resolve_agent(repo, name):
     candidates = [
         repo / ".devin" / "agents" / name / "AGENT.md",
-        repo / ".claude" / "agents" / f"{name}.md",
         pathlib.Path.home() / ".agents" / "agents" / name / "AGENT.md",
-        pathlib.Path.home() / ".claude" / "agents" / f"{name}.md",
     ]
     return next((path.resolve() for path in candidates if path.is_file()), None)
 

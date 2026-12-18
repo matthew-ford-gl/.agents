@@ -2,7 +2,7 @@
 name: retro-review
 description: "Reads the retro findings ledger (~/.agents/session-findings.md), picks the entries that apply to the current repo, and applies them: updates the repo's AGENTS.md with verified [AGENTS-MD] findings and reports the other routes. Use when asked to 'apply retro findings', 'update this repo from the ledger', 'review session findings here', or 'sync AGENTS.md from retro'. Not for: logging new findings (use retro), post-task artifact reconstruction (use retrospective), or implementing skill/agent/hook fixes for unrelated repos."
 argument-hint: "[optional repo name or path filter]"
-model: haiku
+model: swe
 ---
 
 # Retro-review — apply the ledger to the current repo
@@ -28,7 +28,7 @@ Done when the matched, unscoped, and ignored counts are known.
 
 ## 3. Verify each matched entry against the repo
 
-A ledger line is a single-session claim. Before writing anything, check it against live state: the command, path, flag, or file it cites exists; the fact is not already in `AGENTS.md` (or `CLAUDE.md`); it is not contradicted by repo files. Drop stale or duplicate entries and mark them `[APPLIED <date> <repo>: already present]` or report them as stale.
+A ledger line is a single-session claim. Before writing anything, check it against live state: the command, path, flag, or file it cites exists; the fact is not already in `AGENTS.md`; it is not contradicted by repo files. Drop stale or duplicate entries and mark them `[APPLIED <date> <repo>: already present]` or report them as stale.
 
 Done when every matched entry is classified as apply, already-present, or stale.
 

@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: "Guides how to write and structure agent-consumed instructions and reference documents, including SKILL.md, AGENT.md, AGENTS.md, CLAUDE.md, rules, and documents reached through their pointers. Use when writing or editing SKILL.md, AGENT.md, AGENTS.md, CLAUDE.md, rules, or documents reached through their pointers. Not for: skill frontmatter/eval mechanics — use skill-creator for that; wording an individual prompt's text — use prompt-craft for that."
+description: "Guides how to write and structure agent-consumed instructions and reference documents, including SKILL.md, AGENT.md, AGENTS.md, rules, and documents reached through their pointers. Use when writing or editing SKILL.md, AGENT.md, AGENTS.md, rules, or documents reached through their pointers. Not for: skill frontmatter/eval mechanics — use skill-creator for that; wording an individual prompt's text — use prompt-craft for that."
 argument-hint: "<instruction-writing task>"
 model: sonnet  # editing/reviewing instruction prose is style-and-structure judgement over prior drafts, not multi-step or multi-agent reasoning; sonnet is sufficient
 ---
@@ -68,7 +68,7 @@ Complete when no rule in the document is duplicated from, or duplicated into, an
 
 For SKILL.md files, follow skill-creator's own §8 *Validate and report* checklist — frontmatter parsing, name/directory match, description coverage, ordered steps with checkable ends, safety/approval boundaries, tool and path precedence, reference/script reachability, and no cross-source duplication all apply unchanged; do not re-derive them here.
 
-For generic instruction docs outside skill-creator's scope (AGENT.md, AGENTS.md, CLAUDE.md, rules files, and documents reached through their pointers), additionally verify what that checklist does not cover:
+For generic instruction docs outside skill-creator's scope (AGENT.md, AGENTS.md, rules files, and documents reached through their pointers), additionally verify what that checklist does not cover:
 
 - Every file this doc points to, and every file that points to it, exists and is reachable — the pointer graph from step 1 has no dead ends.
 - Detail is disclosed at the point it becomes relevant, since these docs have no `references/` directory convention to fall back on.

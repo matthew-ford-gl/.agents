@@ -19,7 +19,6 @@ Never write ROOT-CAUSE.md from code reading alone. Every hypothesis must be conf
 Before touching any code, load project context and check for existing knowledge:
 - Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the affected paths.
   Treat repository instructions as mandatory throughout the investigation.
-- If `.claude/CLAUDE.md` exists in the repo root, read it.
 - If `.context/index.md` exists, scan it for keywords matching the bug domain and load every
   matched standard, playbook, and convention file into your context.
 - Look for any `docs/` or `bugs/` directory with documented past incidents
@@ -170,7 +169,7 @@ Wait for human response before proceeding.
 
 ## Phase 7: Orchestrator Handoff
 
-Invoke the Orchestrator using the Agent tool with subagent type `orchestrator`.
+Invoke the Orchestrator by dispatching the `orchestrator` agent with `run_subagent`.
 
 Pass the following in the prompt:
 

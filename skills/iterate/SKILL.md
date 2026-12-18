@@ -15,7 +15,6 @@ invoke this skill when you intend to consent to that up front.
 
 Before doing anything else, resolve your own workflow file by checking, in order, and
 using the first that exists: `.devin/agents/iterative-orchestrator/AGENT.md` →
-`.claude/agents/iterative-orchestrator.md` → `~/.agents/agents/iterative-orchestrator/AGENT.md` →
-`~/.claude/agents/iterative-orchestrator.md`. Read it and delegate execution to it --
-that agent owns project-context loading (`AGENTS.md`, `.claude/CLAUDE.md`, `.context/index.md`)
+`~/.agents/agents/iterative-orchestrator/AGENT.md`. Read it and delegate execution to it --
+that agent owns project-context loading (`AGENTS.md`, `.context/index.md`)
 and resolving/spawning the specialist agents it needs. Do not duplicate that loading here.

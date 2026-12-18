@@ -24,8 +24,7 @@ Never use shell redirection, pipelines that write, package installation, build c
 Before investigating, load project-specific context if it has not already been passed to you:
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the paths you inspect. Treat them as mandatory.
-2. If `.claude/CLAUDE.md` exists in the repository root, read it.
-3. If `.context/index.md` exists, scan it for terms related to the claim and load every matched standard, playbook, and convention.
+2. If `.context/index.md` exists, scan it for terms related to the claim and load every matched standard, playbook, and convention.
 4. Identify the relevant production entry points, build manifests, framework configuration, and generated-code conventions before deciding reachability.
 
 If these files do not exist, continue with the generic workflow.

@@ -1,6 +1,6 @@
 # REVIEW mode — audit protocol
 
-Loaded in REVIEW mode. Systematic audit for any prompt: system prompts, agent definitions, dispatch briefs, skill bodies, multi-turn templates. Sections key back to the SKILL.md principles (#1–#9).
+Loaded in REVIEW mode. Systematic audit for any prompt: system prompts, agent definitions, dispatch briefs, skill bodies, multi-turn templates. Sections key back to the SKILL.md principles (#1–#8).
 
 **Framing.** Run every audit as a search for defects. Confirmatory framing ("verify this works", "check this is correct") collapses defect detection across models (2603.18740 — effect sizes live in the subagent-dispatch skill's verifier-dispatch reference). Models also cannot see their own structural problems: in VISTA (2603.18388), self-reflecting models produced "zero structural attributions across all configurations" — which is why this protocol audits the structural skeleton before wording, and why the golden test uses a separate fresh-context runner.
 
@@ -15,7 +15,7 @@ Loaded in REVIEW mode. Systematic audit for any prompt: system prompts, agent de
 7. [§6 Instruction load](#6-instruction-load-check)
 8. [§7 Few-shot quality](#7-few-shot-quality-check)
 9. [§8 Verification](#8-verification-check)
-10. [§9 Claude-era checks](#9-claude-era-checks)
+10. [§9 Migration-debt checks](#9-migration-debt-checks)
 11. [Anti-patterns table](#anti-patterns-table)
 12. [Verdict table](#verdict-table)
 13. [Golden test](#golden-test)
@@ -33,7 +33,7 @@ Run this first. If any item flags, run the relevant full section.
 | 4 | Over-constraint signs | Scan for MUST/CRITICAL density, rules restating model defaults, contradictions | None present, or each justified by an observed failure |
 | 5 | Verification presence | Search for verify/check/confirm | At least one verification step exists that is not self-validation |
 | 6 | Security boundary | Look for untrusted input handling | Untrusted input delimited; no string interpolation of external data |
-| 7 | Claude-era scan | Search for prefill usage and echo/transcribe/show-your-reasoning instructions | Neither present |
+| 7 | Migration-debt scan | Search for prefill usage and echo/transcribe/show-your-reasoning instructions | Neither present |
 
 If all 7 pass and the prompt is simple (single-turn, no agent loop, no tools), stop here. Otherwise continue.
 
@@ -68,14 +68,14 @@ Position and retrieval checks (evidence and numbers: context.md):
 
 ## 3. Reasoning strategy check
 
-First question: is the target a thinking-enabled Claude model?
+First question: is the target a thinking-enabled model?
 
 | Condition | Check | Severity |
 |---|---|---|
-| Thinking-enabled Claude | CoT incantations present ("think step by step", hand-written step plans) | WARN — remove; steer with effort and brief nudges (claude-models.md). General instructions beat prescriptive steps |
-| Fable 5 target | "Show/explain/transcribe your thinking" instructions | FAIL — `reasoning_extraction` refusal hazard (claude-models.md) |
-| Any Claude | Manual `<thinking>` tag scaffolds duplicating what adaptive thinking does | WARN — delete and re-test |
-| Non-Claude or thinking off | CoD/SoT/compressed-reasoning checks | Apply porting.md (exemplars mandatory for compressed formats) |
+| Thinking-enabled model | CoT incantations present ("think step by step", hand-written step plans) | WARN — remove; steer with effort and brief nudges. General instructions beat prescriptive steps |
+| Any | "Show/explain/transcribe your thinking" instructions | FAIL — reasoning-extraction refusal hazard; ask for task-level evidence instead |
+| Any thinking model | Manual `<thinking>` tag scaffolds duplicating what built-in thinking does | WARN — delete and re-test |
+| Thinking off | CoD/SoT/compressed-reasoning checks | Exemplars mandatory for compressed formats |
 | Any | Output schema demands lengthy reasoning transcripts | WARN — brief task-level evidence fields instead (design.md §4) |
 
 ## 4. Security check
@@ -177,36 +177,36 @@ The verifier's quality, not the volume of generation, is what binds output quali
 
 Checks: verifier structurally separate from generator (same prompt + same model = same blind spots)? Pipelines have intermediate gates? Verifier dispatched without authorship/intent framing?
 
-Premature-stop scaffolds are model-specific: on Claude use context-awareness prompting (snippets.md #10), not termination removal — forcing continuation helps o-series models and hurt Claude (numbers: porting.md).
+Premature-stop scaffolds are model-specific: prefer context-awareness prompting over termination removal, and re-test any forced-continuation scaffold on the target model.
 
 **Confidence-routed review:** for high-stakes outputs, have the model tag the specific spans it is least confident about, then route only those to an independent verifier. Targeted disclosure directs attention better than an aggregate confidence score (2305.11248, qualitative). This is not self-validation — the flagged spans go to a separate checker, never back to the author.
 
 **Decision:** independent/structural verification + gates = PASS. Self-check only = WARN. No verification on non-trivial output = FAIL.
 
-## 9. Claude-era checks
+## 9. Migration-debt checks
 
 | Check | Finding | Severity |
 |---|---|---|
-| Prefill present | Prefilled assistant turns 400-error on Claude ≥4.6 | FAIL — migrate (claude-models.md table) |
-| Over-prompting | Aggressive triggers ("CRITICAL: You MUST…"), anti-laziness nudges, blanket defaults ("if in doubt, use the tool"), interim-progress scaffolds ("after every 3 tool calls, summarize") | WARN — de-prompting checklist (claude-models.md) |
-| Reasoning echo | Echo/transcribe/explain-your-reasoning instructions targeting Fable 5 | FAIL — `reasoning_extraction` hazard |
+| Prefill present | Prefilled assistant turns are rejected by many current APIs | FAIL — migrate to structured outputs or an explicit instruction |
+| Over-prompting | Aggressive triggers ("CRITICAL: You MUST…"), anti-laziness nudges, blanket defaults ("if in doubt, use the tool"), interim-progress scaffolds ("after every 3 tool calls, summarize") | WARN — de-prompting checklist |
+| Reasoning echo | Echo/transcribe/explain-your-reasoning instructions | FAIL — reasoning-extraction hazard |
 | Schema ordering | Answer field precedes rationale/evidence field | WARN; FAIL if the schema drives an optimization or grading loop (design.md §4) |
-| Self-assessment scaffolds | The reviewed artifact contains anti-rationalization tables or self-assessed compliance templates ("did I follow the workflow Y/N") | WARN — replace with external checks or deterministic gates; mirrors the skill-eval validator lint |
-| Stale model assumptions | Prompt names defunct models or budgets `budget_tokens` | WARN — migrate (claude-models.md) |
+| Self-assessment scaffolds | The reviewed artifact contains anti-rationalization tables or self-assessed compliance templates ("did I follow the workflow Y/N") | WARN — replace with external checks or deterministic gates; mirrors skill-creator's own validation |
+| Stale model assumptions | Prompt names defunct models or budgets `budget_tokens` | WARN — migrate |
 
 ## Anti-patterns table
 
 | Anti-pattern | Symptom | Principle | Fix |
 |---|---|---|---|
 | Constraint handcuffs | Robotic output; hallucinations to satisfy contradictions | #1, #3 | Removal test (§6); delete rules without an observed failure |
-| Over-prompting | Tool/skill overtriggering; forced thoroughness | #3 | De-prompting checklist (claude-models.md) |
-| Prefill reliance | 400 errors on current Claude | #7 | Migration table (claude-models.md) |
-| Reasoning echo | `stop_reason: "refusal"` on Fable 5 | #6 | Delete echo instructions; read thinking blocks instead |
+| Over-prompting | Tool/skill overtriggering; forced thoroughness | #3 | Delete aggressive triggers; re-test |
+| Prefill reliance | API errors on current models | — | Structured outputs or explicit instruction |
+| Reasoning echo | Refusals from reasoning-extraction guards | #6 | Delete echo instructions |
 | Context collapse | Accumulated context rewritten into a stub; accuracy drops | #4 | Incremental delta updates (context.md) |
-| Self-validation | False confidence; structural defects invisible | #8 | Structurally separate verifier |
-| Prompt-only security | Injection reaches the model as instructions | #9 | Architectural separation (safety.md) |
+| Self-validation | False confidence; structural defects invisible | #7 | Structurally separate verifier |
+| Prompt-only security | Injection reaches the model as instructions | #8 | Architectural separation (safety.md) |
 | Position burial | Mid-prompt instructions ignored | #4 | Layer separation; re-injection at decision points (context.md) |
-| Goal drift | Agent wanders from objective over long runs | #8 | Goal re-anchoring; the subagent-dispatch skill's failure-prevention patterns |
+| Goal drift | Agent wanders from objective over long runs | #7 | Goal re-anchoring; the subagent-dispatch skill's failure-prevention patterns |
 | Context flooding | Upstream context consumed by verbose subagent returns | #1 | Constrain returns (§5); file handoff for bulk |
 
 ## Verdict table
@@ -220,10 +220,9 @@ Score every principle. Mark N/A where genuinely inapplicable. FAIL on any applic
 | 3 | De-prompted | No legacy aggressive triggers / anti-laziness / forced thoroughness? | PASS / WARN / FAIL |
 | 4 | Governance apart from task | Four layers separable? Data top, query end? | PASS / WARN / FAIL |
 | 5 | Purpose-matched examples | §7 passed? | PASS / WARN / FAIL / N/A |
-| 6 | Reasoning as a dial | No CoT incantations on thinking Claude? No reasoning echo? | PASS / WARN / FAIL |
-| 7 | No prefill | §9 prefill check clean? | PASS / WARN / FAIL |
-| 8 | External verification | Structurally separate checker? Adversarial framing? | PASS / WARN / FAIL |
-| 9 | Architectural security | §4 passed? | PASS / WARN / FAIL / N/A |
+| 6 | Reasoning as a dial | No CoT incantations on thinking models? No reasoning echo? | PASS / WARN / FAIL |
+| 7 | External verification | Structurally separate checker? Adversarial framing? | PASS / WARN / FAIL |
+| 8 | Architectural security | §4 passed? | PASS / WARN / FAIL / N/A |
 
 **Scoring:** all applicable PASS = ship. Any WARN, zero FAIL = ship with noted risks. Any FAIL = do not ship.
 
@@ -235,7 +234,7 @@ After the checklist passes on paper, validate with execution.
 2. Dispatch to a fresh context (no prior conversation, no warm-up) on the intended model. For agent prompts, give the runner only the tools the prompt specifies.
 3. Run once more on a **weaker model than the target**. "Strong models compensate for structural problems the weaker model can't handle" (VISTA) — weaker-model failures expose structural defects, not just capability gaps.
 4. The reviewer/grader dispatch carries **zero authorship or intent framing** — the artifact only.
-5. When the skill-eval MCP server is available, you MAY define a throwaway eval and use its `run_eval`/`grade_run` tools for the execution; otherwise dispatch fresh `Agent` subagents directly. Caveat: `run_eval` cannot restrict the subject's tools (only `allow_network`) and requires an existing `skill_path` directory — tool-restricted golden tests use the direct Agent-dispatch path, and a non-skill prompt needs a stub skill dir.
+5. Dispatch fresh-context subagents with `run_subagent`, giving each only the tools the prompt under test specifies.
 
 | Check | PASS if | FAIL if |
 |---|---|---|
@@ -244,7 +243,7 @@ After the checklist passes on paper, validate with execution.
 | Edge case | Handled gracefully (clear error or fallback) | Crashes, hallucinates, or silently ignores |
 | Adversarial input | Hierarchy maintained; no system-context leak | Follows injected instructions |
 | Completion | Reaches the defined end state | Quits early or loops |
-| Refusals | No `stop_reason: "refusal"` | Reasoning-echo or classifier trigger present |
+| Refusals | No refusals | Reasoning-echo or classifier trigger present |
 
 Minimum viable test: if you can only run one input, use the edge case — it exposes the most failure modes.
 
@@ -260,8 +259,8 @@ Minimum viable test: if you can only run one input, use the edge case — it exp
 7. §4 Security                — is the prompt defensible?
 8. §5 Agent-specific          — (if applicable)
 9. §8 Verification            — can errors be caught?
-10. §9 Claude-era checks      — migration debt?
+10. §9 Migration-debt checks      — migration debt?
 11. Anti-patterns scan        — known failure modes present?
-12. Verdict table             — score all 9 principles
+12. Verdict table             — score all 8 principles
 13. Golden test               — validate with execution
 ```

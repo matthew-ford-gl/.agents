@@ -43,7 +43,7 @@ Complete when the mode and dimension are fixed and the manifest is sized for tha
 ## 1. Resolve instructions, agent, and target
 
 1. Read repository instructions and the code-quality standard from `.context/index.md` or `.context/standards/code-quality.md` when present.
-2. Resolve `quality-auditor` using the first existing path: `.devin/agents/quality-auditor/AGENT.md`, `.claude/agents/quality-auditor.md`, `~/.agents/agents/quality-auditor/AGENT.md`, `~/.claude/agents/quality-auditor.md`. Read it; stop with the searched paths if none exists.
+2. Resolve `quality-auditor` using the first existing path: `.devin/agents/quality-auditor/AGENT.md`, `~/.agents/agents/quality-auditor/AGENT.md`. Read it; stop with the searched paths if none exists.
 3. Parse the target:
    - `diff`: use files changed from the current branch's merge base; fall back to staged files when appropriate.
    - path or glob: resolve it and expand directories while respecting `.gitignore`.

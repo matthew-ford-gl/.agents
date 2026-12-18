@@ -20,7 +20,7 @@ Resolve one Python 3 launcher without installing anything: try `python3`, then `
 
 Python is optional. If no supported launcher exists or a bundled script cannot run, do not install Python or stop solely for that reason. Resolve the same values with the documented host tools, execute the matching platform reference's exact bounded commands, append equivalent phase fields directly to `telemetry.jsonl` when the host can write it, and record `preflight-fallback`, `snapshot-fallback`, or `telemetry-fallback` in the checkpoint.
 
-Resolve agents in this order: `.devin/agents/<name>/AGENT.md` → `.claude/agents/<name>.md` → `~/.agents/agents/<name>/AGENT.md` → `~/.claude/agents/<name>.md`. Use the paths returned by preflight and the runtime-native dispatch mechanism. If dispatch is unavailable or requires another checkout, stop and report that the ownership gate cannot be satisfied; do not author fixes inline.
+Resolve agents in this order: `.devin/agents/<name>/AGENT.md` → `~/.agents/agents/<name>/AGENT.md`. Use the paths returned by preflight and the runtime-native dispatch mechanism. If dispatch is unavailable or requires another checkout, stop and report that the ownership gate cannot be satisfied; do not author fixes inline.
 
 Dispatch prompts contain only the task, absolute evidence/source paths, and the instruction to read only applicable files. Do not inline file contents. Reuse the current dependency installation and caches; do not restore/install merely to refresh them.
 
@@ -72,7 +72,7 @@ Complete when the remote snapshot is classified and either the fast path has sto
 
 ## Phase 2: Load local context and checkpoint only when work is necessary
 
-Require a clean index/worktree with no untracked paths that checkout could overwrite. If dirty, stop and ask the user to commit or stash; never alter their work. Read repository/nearby `AGENTS.md`, repository `.claude/CLAUDE.md` or `CLAUDE.md`, and matching `.context/index.md` entries only for changed files implicated by actionable items.
+Require a clean index/worktree with no untracked paths that checkout could overwrite. If dirty, stop and ask the user to commit or stash; never alter their work. Read repository/nearby `AGENTS.md`, and matching `.context/index.md` entries only for changed files implicated by actionable items.
 
 Read the checkpoint when present. Discard it if it names another PR. Track:
 

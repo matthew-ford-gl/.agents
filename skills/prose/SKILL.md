@@ -65,10 +65,6 @@ Voice profiles are private and live outside this skill. Resolve one in order:
 
 If none resolves, say so and offer to author one from `voices/_template.md` in this skill directory — don't invent a voice. Once resolved, load the profile and apply its register ladder and patterns *after* the core rules and surface pass.
 
-### Drafting long-form (Claude-only)
-
-For drafting long-form or voiced prose from scratch on Claude Code, consider routing the draft to a stronger model and running the EDIT pass locally. See `references/fable-drafting.md` in this skill directory (labeled Claude-specific; skip on other hosts).
-
 ---
 
 ## Core Rules (always active)

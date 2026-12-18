@@ -13,7 +13,7 @@ Shared rules for maintenance skills that open PRs. The calling skill decides wha
 
 ## 1. Gate the run
 
-1. Read `AGENTS.md`, `CLAUDE.md`, and any bot or process doc (for example `docs/bots/README.md`) for conventions, schedules, and pause state.
+1. Read `AGENTS.md`, and any bot or process doc (for example `docs/bots/README.md`) for conventions, schedules, and pause state.
 2. A run is on-demand when the user invoked the calling skill in this conversation; proceed. A scheduled or recurring run stops with a one-line note if the repo documents recurring bot work as paused.
 3. Use the branch prefix the calling skill declares (default `bot/<calling-skill>`). List open PRs under it. If one is active from an earlier run, continue it instead of opening another. Within one run, open a second PR in parallel only when its components and the PR build policies' path filters do not overlap the first; otherwise queue it. A calling skill may tighten this to strictly one open PR, or state that it plans several PRs per run (and how it sequences or stacks them); its rule wins over this default.
 

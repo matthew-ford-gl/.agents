@@ -11,7 +11,7 @@ Task context: $ARGUMENTS
 
 ## 1. Establish state
 
-Read the repository root and affected-path `AGENTS.md` files, `.claude/CLAUDE.md` when present, and task-relevant entries from `.context/index.md`. Treat their branch and validation rules as mandatory.
+Read the repository root and affected-path `AGENTS.md` files, and task-relevant entries from `.context/index.md`. Treat their branch and validation rules as mandatory.
 
 Inspect Git status, the merge or rebase state, conflicting paths, relevant history, and repository instructions. Do not begin a new merge or rebase. Do not abort, skip commits, reset, check out over changes, or rewrite history without explicit human approval for that action.
 

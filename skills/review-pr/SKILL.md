@@ -20,13 +20,12 @@ Before doing anything, load the project-specific context:
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the paths
    touched by the PR. Treat repository instructions as mandatory.
-2. If `.claude/CLAUDE.md` exists in the repo root, read it.
-3. If `.context/index.md` exists, scan it for keywords matching the PR's domain and load
+2. If `.context/index.md` exists, scan it for keywords matching the PR's domain and load
    every matched standard, playbook, and convention file into your context.
 
 Pass all loaded context to the agents you spawn.
 
-Complete when the applicable `AGENTS.md`/`CLAUDE.md` files have been read and any matched `.context/index.md` entries are loaded.
+Complete when the applicable `AGENTS.md` files have been read and any matched `.context/index.md` entries are loaded.
 
 ---
 
@@ -80,20 +79,16 @@ Complete when the Requirements Summary (intent, acceptance criteria, constraints
 Resolve each agent's file by checking, in order, and using the first that exists:
 
 **`requirements-compliance`**:
-`.devin/agents/requirements-compliance/AGENT.md` -> `.claude/agents/requirements-compliance.md` ->
-`~/.agents/agents/requirements-compliance/AGENT.md` -> `~/.claude/agents/requirements-compliance.md`.
+`.devin/agents/requirements-compliance/AGENT.md` -> `~/.agents/agents/requirements-compliance/AGENT.md`.
 Read it.
 
 **`code-reviewer`**:
-`.devin/agents/code-reviewer/AGENT.md` -> `.claude/agents/code-reviewer.md` ->
-`~/.agents/agents/code-reviewer/AGENT.md` -> `~/.claude/agents/code-reviewer.md`.
+`.devin/agents/code-reviewer/AGENT.md` -> `~/.agents/agents/code-reviewer/AGENT.md`.
 Read it.
 
 **`backwards-compatibility-reviewer`**:
 `.devin/agents/backwards-compatibility-reviewer/AGENT.md` ->
-`.claude/agents/backwards-compatibility-reviewer.md` ->
-`~/.agents/agents/backwards-compatibility-reviewer/AGENT.md` ->
-`~/.claude/agents/backwards-compatibility-reviewer.md`.
+`~/.agents/agents/backwards-compatibility-reviewer/AGENT.md`.
 Read it.
 
 If any agent definition is missing, stop and tell the human which agent could not be found.
@@ -303,15 +298,10 @@ Wait for human response.
      the project's standard tooling) to verify nothing is broken. Re-run the
      `backwards-compatibility-reviewer` against the updated diff and resolve every remaining
      CRITICAL or MAJOR compatibility finding before committing.
-  4. Commit with a message summarising the fixes. Resolve the attribution line from your own
-     host/runtime, not from any other runtime's convention:
-     - If the repository's or the user's own global instructions (e.g. repo `AGENTS.md`,
-       `CLAUDE.md`) specify a commit-attribution or co-author convention, use it exactly as
-       specified there.
-     - Otherwise, fall back to a generic line naming your own tool, e.g.
-       `Generated with [tool name]`, with a matching `Co-Authored-By:` line for that same
-       tool. Never default to another runtime's convention (for example, do not hardcode a
-       Devin attribution when running under Claude Code or any other host).
+  4. Commit with a message summarising the fixes. Attribution:
+     - If the repository's or the user's own instructions (e.g. repo `AGENTS.md`) specify a
+       commit-attribution or co-author convention, use it exactly as specified there.
+     - Otherwise append `Generated with Devin` and a matching `Co-Authored-By:` line for Devin.
 
      ```
      git commit -m "$(cat <<'EOF'

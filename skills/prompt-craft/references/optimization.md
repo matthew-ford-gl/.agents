@@ -1,11 +1,11 @@
 # Prompt optimization and few-shot mechanics
 
-How to systematically improve prompts beyond manual iteration: meta-prompting with Claude, automatic optimization pipelines, modular decomposition, cross-model transfer, and how few-shot examples actually work inside LLMs.
+How to systematically improve prompts beyond manual iteration: meta-prompting, automatic optimization pipelines, modular decomposition, cross-model transfer, and how few-shot examples actually work inside LLMs.
 
 ## Contents
 
 1. [Seed quality is the ceiling](#1-the-foundational-law-seed-quality-is-the-ceiling)
-2. [Meta-prompting: Claude as the optimizer](#2-meta-prompting-claude-as-the-optimizer)
+2. [Meta-prompting: the model as the optimizer](#2-meta-prompting-the-model-as-the-optimizer)
 3. [Decompose into modules](#3-decompose-into-modules-optimize-each-independently)
 4. [Reflect on execution traces](#4-reflect-on-execution-traces-not-scalar-scores)
 5. [Instructions vs examples by model strength](#5-instructions-vs-examples-by-model-strength)
@@ -26,13 +26,13 @@ No optimizer — evolutionary, gradient-based, or LLM-driven — can discover ru
 
 What makes a good seed: declares inputs and outputs explicitly (a bare DSPy signature beat a hand-written paragraph 82.9% vs 59% on jailbreak detection — 2507.03620); decomposes multi-step tasks into named stages with clear contracts; one constraint per failure mode you can anticipate; names implicit non-functional constraints (security, performance, style, deprecation) — requirement misunderstanding causes 43.53% of LLM code errors and non-functional constraints are invisible unless stated (2409.20550); no hedging or filler.
 
-## 2. Meta-prompting: Claude as the optimizer
+## 2. Meta-prompting: the model as the optimizer
 
-Anthropic's multi-agent team, verbatim: "The Claude 4 models can be excellent prompt engineers. When given a prompt and a failure mode, they are able to diagnose why the agent is failing and suggest improvements."
+Anthropic's multi-agent team, verbatim: "Current models can be excellent prompt engineers. When given a prompt and a failure mode, they are able to diagnose why the agent is failing and suggest improvements."
 
 The loop:
 
-1. Give Claude the current prompt AND a concrete failure transcript (not a description of the failure — the actual input/output).
+1. Give the model the current prompt AND a concrete failure transcript (not a description of the failure — the actual input/output).
 2. Ask for a targeted diff: what single change addresses this failure mode, and why.
 3. Apply the diff; removal-test the result (review.md §6) so the fix doesn't accrete noise.
 4. Re-run the failing input plus inputs that previously worked (regression check).
@@ -78,7 +78,7 @@ Joint instruction + few-shot optimization (MIPROv2) gains 5–13% over per-stage
 | Frontier models | Instruction-only optimization | GEPA instruction-only beat MIPROv2 joint by +13% with far shorter prompts (2507.19457, run on GPT-4.1 Mini as the study target) |
 | Weaker / small models | Joint instruction + few-shot | Optimized few-shots lifted jailbreak F1 80.2% → 92.68% on a weak model (2507.03620) |
 
-As instruction-following improves, the marginal value of examples falls — consistent with the purpose-conditioned rule (SKILL.md #5): at the frontier, examples earn their place by purpose (format anchor, boundary, edge-case coverage, reasoning pattern), not by default inclusion. Weak-model scaffolding depth: porting.md.
+As instruction-following improves, the marginal value of examples falls — consistent with the purpose-conditioned rule (SKILL.md #5): at the frontier, examples earn their place by purpose (format anchor, boundary, edge-case coverage, reasoning pattern), not by default inclusion.
 
 ## 6. Cross-model transfer: optimize cheap, deploy expensive
 
@@ -124,7 +124,7 @@ Mechanism: persona prefixes activate instruction-following pathways that crowd o
 
 ## 10. Example sourcing
 
-Human-curated examples substantially outperform model-self-generated ones, which are net negative — self-generated examples encode the model's existing biases and failure modes back into the prompt (numbers and the skills-context evidence: skill-creator's build reference, 2602.12670). When you lack labeled data, generate synthetic examples from a *stronger* model (Promptomatix-style), never self-generate from the model being prompted.
+Human-curated examples substantially outperform model-self-generated ones, which are net negative — self-generated examples encode the model's existing biases and failure modes back into the prompt (skills-context evidence: 2602.12670). When you lack labeled data, generate synthetic examples from a *stronger* model (Promptomatix-style), never self-generate from the model being prompted.
 
 ## 11. Decision tables
 
@@ -147,7 +147,7 @@ Human-curated examples substantially outperform model-self-generated ones, which
 | Format/boundary/edge-case/reasoning purpose identified | Yes — count per the purpose table | SKILL.md #5; full evidence in design.md §3 |
 | Weak model, format matters | Yes — joint optimization with instructions | §5 |
 | Knowledge retrieval | Minimal, no persona | §9 |
-| Compressed reasoning format (CoD) prescribed | Mandatory worked exemplars | porting.md |
+| Compressed reasoning format (CoD) prescribed | Mandatory worked exemplars | design.md §3 |
 | No curated examples available | Do not self-generate | §10 |
 
 ## 12. Framework coupling warning

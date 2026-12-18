@@ -21,8 +21,7 @@ uses the right branch rules, validation gates, and domain standards:
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the paths you
    will touch. Treat repository instructions as mandatory throughout planning and execution.
-2. If `.claude/CLAUDE.md` exists in the repo root, read it.
-3. If `.context/index.md` exists, scan it for keywords matching the task domain and load
+2. If `.context/index.md` exists, scan it for keywords matching the task domain and load
    every matched standard, playbook, and convention file into your context.
 
 Skip any item the caller (e.g. `ship`) states is already loaded in this session. If PowerShell and
@@ -81,14 +80,11 @@ required domain-modeller output is captured.
 
 **Agent path resolution** (referenced later in this skill too): for any agent `<name>`,
 resolve its file by checking, in order, and using the first that exists:
-`.devin/agents/<name>/AGENT.md` → `.claude/agents/<name>.md` →
-`~/.agents/agents/<name>/AGENT.md` → `~/.claude/agents/<name>.md`.
+`.devin/agents/<name>/AGENT.md` → `~/.agents/agents/<name>/AGENT.md`.
 
-For runtime detection and how to launch parallel agents (Claude Code `Task` calls, Devin
-CLI `run_subagent` with profile-fallback and halt-on-failure, or another host's native
-primitive), resolve `orchestrator`'s file with the pattern above and follow its own
-"Spawning mechanism" section rather than a restatement here. If the host exposes the
-`subagent-dispatch` skill, its dispatch guidance applies equally to every parallel-launch
+For how to launch parallel agents (Devin CLI `run_subagent` with profile-fallback and
+halt-on-failure), resolve `orchestrator`'s file with the pattern above and follow its own
+"Spawning mechanism" section rather than a restatement here. The `subagent-dispatch` skill's dispatch guidance applies equally to every parallel-launch
 step below.
 
 **Nesting rule:** the Orchestrator and Director are roles this session plays inline, never
@@ -96,19 +92,19 @@ subagents. Subagents are one level deep only (`domain-modeller`, analysts, perso
 implementers).
 
 Additions specific to this pipeline: the three Phase B analysts have no AGENT.md, so launch
-them as an unnamed/general Task (Claude Code) or with `profile: "subagent_general"` (Devin CLI).
+them with `profile: "subagent_general"`.
 Analysts write their own output file to the absolute path given, under the same rule as personas.
 **Discussion personas** (guardian, craftsman, pragmatist, architect, user-advocate, historian)
 must be able to write their own output file, but Devin CLI named persona profiles are
-read-only. On Devin CLI launch each with `profile: "subagent_general"`, passing the persona's
+read-only. Launch each with `profile: "subagent_general"`, passing the persona's
 full AGENT.md (path-resolved) as the prompt prefix plus the absolute output path, and require
 it to write its complete, verbatim output to that path. Never condense a persona's output when
-saving. On Claude Code, use the persona's own `subagent_type`.
+saving.
 
 ## Phase B: Parallel Analysis (3 agents simultaneously)
 
-Launch THREE generic agents in parallel, using the runtime branch in the Spawning mechanism
-above: unnamed/general Tasks in Claude Code and `profile: "subagent_general"` in Devin CLI.
+Launch THREE generic agents in parallel, using the Spawning mechanism
+above, with `profile: "subagent_general"`.
 These are task-scoped analyst prompts, not named custom personas and do not require AGENT.md files:
 
 **Agent 1 — Risk & Compatibility Analyst**: Analyse backward compatibility and change risk.
@@ -284,7 +280,7 @@ Complete when the ADR file exists and its path is recorded in the Phase J input 
 
 ## Phase J: Orchestrator Execution (inline)
 
-**Run the Orchestrator inline in this session. Do NOT launch it via `run_subagent`/`Task`.**
+**Run the Orchestrator inline in this session. Do NOT launch it via `run_subagent`.**
 A nested Orchestrator cannot spawn its own reviewers or implementers (Devin CLI subagents cannot
 spawn), and its blockers become invisible to the human.
 

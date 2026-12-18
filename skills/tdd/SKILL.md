@@ -9,7 +9,7 @@ model: sonnet  # bounded, procedural red-green-refactor execution against an alr
 
 Task: $ARGUMENTS
 
-Read the repository root and affected-path `AGENTS.md` files, `.claude/CLAUDE.md` when present,
+Read the repository root and affected-path `AGENTS.md` files,
 and task-relevant entries from `.context/index.md`. Treat their branch, test, and validation
 rules as mandatory. Use the project's domain vocabulary from its loaded context, glossary,
 tests, and ADRs.

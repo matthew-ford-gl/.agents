@@ -17,8 +17,7 @@ Before acting, load the project-specific context if it has not already been pass
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the paths you
    are working with. Treat them as mandatory when present.
-2. If `.claude/CLAUDE.md` exists in the repo root, read it.
-3. If `.context/index.md` exists, scan it for keywords matching your task domain and load
+2. If `.context/index.md` exists, scan it for keywords matching your task domain and load
    every matched standard, playbook, and convention file into your context.
 
 If the project does not have these files, continue with your generic workflow.

@@ -2,7 +2,7 @@
 name: create-ado-pr
 description: "Creates a well-formed Azure DevOps pull request with reviewed title, Markdown description, source/target branches, and repository coordinates by using Azure CLI safely. Use when explicitly asked to create, open, or raise a new PR in Azure DevOps. Pushes the source branch (plain push) if needed. Not for: GitHub PRs, reviewing or updating an existing PR, force-pushing, completing or merging PRs."
 argument-hint: "[source branch] [target branch] [optional title/work items]"
-model: haiku
+model: swe
 ---
 
 # Create Azure DevOps PR
@@ -13,7 +13,7 @@ Invocation authorizes creating one Azure DevOps pull request after its content a
 
 ## Phase 1: Establish repository state
 
-1. Read repository instructions (`AGENTS.md`, `CLAUDE.md`, and applicable linked context).
+1. Read repository instructions (`AGENTS.md`, and applicable linked context).
 2. Run `git status --short --branch`, `git remote get-url origin`, `git branch --show-current`, and `git log --oneline --decorate -10`.
 3. Confirm the origin is Azure DevOps and resolve the source branch from `$ARGUMENTS` or the current branch. Resolve the target from `$ARGUMENTS`, repository instructions, or the remote default branch; do not assume `main` when it can be inspected.
 4. Verify the source differs from the target and has a remote ref. If it is not pushed or is ahead of its remote ref, run a plain `git push -u origin <source>` (no force). Stop and ask only if the remote has diverged.

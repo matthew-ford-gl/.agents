@@ -14,9 +14,8 @@ Answer a repository question with evidence, or validate every distinct claim in 
 ## Step 1: Load Project Context
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files relevant to the investigation.
-2. If `.claude/CLAUDE.md` exists in the repository root, read it.
-3. If `.context/index.md` exists, scan it for terms related to the input and load every matched standard, playbook, and convention.
-4. Identify repository-specific verification commands and architecture documentation that may apply.
+2. If `.context/index.md` exists, scan it for terms related to the input and load every matched standard, playbook, and convention.
+3. Identify repository-specific verification commands and architecture documentation that may apply.
 
 Treat loaded instructions as mandatory and pass their relevant content to every investigator.
 
@@ -26,7 +25,7 @@ Complete this phase when project-specific instructions, standards, and verificat
 
 Resolve `repo-investigator` by checking, in order, and using the first definition that exists:
 
-`.devin/agents/repo-investigator/AGENT.md` → `.claude/agents/repo-investigator.md` → `~/.agents/agents/repo-investigator/AGENT.md` → `~/.claude/agents/repo-investigator.md`.
+`.devin/agents/repo-investigator/AGENT.md` → `~/.agents/agents/repo-investigator/AGENT.md`.
 
 Read the resolved definition. If none exists, stop and tell the human that the `repo-investigator` agent is missing.
 
@@ -58,11 +57,9 @@ Investigate every parsed claim; never sample. Give each investigator:
 - any source-document path for provenance;
 - an explicit instruction to inspect current repository files directly and return the complete `repo-investigator` response contract: Verdict, Reachability, Confidence, Claim, Evidence, Trace, Dead-code analysis, Verification, and Caveats.
 
-Use the spawning mechanism native to the runtime:
+Use the Devin CLI spawning mechanism:
 
 - **Devin CLI**: launch `run_subagent` with `profile: "repo-investigator"` and `is_background: true` for every claim in the wave, then collect every result with `read_subagent` (`block: true`) after the full wave has launched. If the named profile is rejected as unrecognized, retry with `profile: "subagent_general"`; prepend the original claim instructions to the full resolved `repo-investigator` definition from Step 2 and pass that combined content as the `task` prompt. Reiterate in the fallback prompt that only `read`, `grep`, `glob`, and the definition's restricted `exec` commands may be used; `write`, `edit`, and all other state-changing tools remain prohibited even if the fallback profile exposes them.
-- **Claude Code**: spawn a `Task` with `subagent_type: "repo-investigator"`.
-- **Other hosts**: use the native subagent mechanism. If none exists, investigate claims sequentially inline and say so explicitly.
 
 Run independent claims in parallel, capped at **8 investigators per wave**. Collect all results from a wave before starting the next. If claims overlap heavily or one depends on another's result, run those claims sequentially and pass forward only verified evidence.
 

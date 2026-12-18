@@ -1,13 +1,11 @@
 ---
 name: prompt-craft
 description: >-
-  Design and review prompts Claude-first — system prompts, reusable agent
+  Design and review prompts for Devin CLI — system prompts, reusable agent
   definitions, long or novel dispatch briefs, pipeline stages, and prompts
   users will run elsewhere. Two modes: design and adversarial review. Covers
-  Claude model behavior and migration, de-prompting, few-shot design,
-  output-schema ordering, context engineering, prompt security, optimization,
-  non-Claude/Codex target review via references/porting.md in this skill
-  directory, and a verbatim behavior-snippet library. Use when writing, improving,
+  de-prompting, few-shot design, output-schema ordering, context engineering,
+  prompt security, and optimization. Use when writing, improving,
   debugging, reviewing, or migrating any prompt. Not for: creating, reviewing,
   or testing skill files (use skill-creator); routine subagent delegation
   prompts (use subagent-dispatch).
@@ -19,7 +17,7 @@ argument-hint: "[prompt text | file path | review <target>]"
 model: opus
 ---
 
-# prompt — Claude-first prompt design and review
+# prompt-craft — prompt design and review
 
 ## Modes
 
@@ -34,11 +32,11 @@ Detect mode from the request. Default to DESIGN.
 
 ## Core principles
 
-**1. Smallest set of high-signal tokens.** Treat Claude as a brilliant new employee: clear, explicit instructions plus the context to generalize — then stop. Golden rule: if a colleague with minimal context would be confused by your prompt, Claude will be too. When trimming, run the removal test (review.md) instead of counting against a quota.
+**1. Smallest set of high-signal tokens.** Treat the model as a brilliant new employee: clear, explicit instructions plus the context to generalize — then stop. Golden rule: if a colleague with minimal context would be confused by your prompt, the model will be too. When trimming, run the removal test (review.md) instead of counting against a quota.
 
 **2. Explain why; say what to do, not what to avoid.** Motivation generalizes: "the output is read aloud by a TTS engine, so never use ellipses" outperforms "NEVER use ellipses". Positive framing: "write flowing prose paragraphs" beats "do not use markdown".
 
-**3. De-prompt for current Claude.** Language written to fight old undertriggering now causes overtriggering: "CRITICAL: You MUST use X" → "Use X when…". Delete anti-laziness nudges, blanket defaults ("if in doubt, use the tool"), and forced-thoroughness scaffolds — today's failure mode is over-eagerness, and instruction-following capacity is a finite budget. Every capability jump is a prompt to re-test which instructions are still needed (claude-models.md).
+**3. De-prompt for current models.** Language written to fight old undertriggering now causes overtriggering: "CRITICAL: You MUST use X" → "Use X when…". Delete anti-laziness nudges, blanket defaults ("if in doubt, use the tool"), and forced-thoroughness scaffolds — today's failure mode is over-eagerness, and instruction-following capacity is a finite budget. Every capability jump is a prompt to re-test which instructions are still needed.
 
 **4. Keep governance apart from task; reasoning before answer.** Keep four layers distinct and independently editable: role/provenance, constraint logic, task content, evaluation criteria — constraints fused into task prose dissolve by the third paragraph of output. In any output schema, rationale/evidence fields precede answer fields; phrase them as task-level justification ("cite the evidence for your verdict"), never as "show your internal reasoning" (see #6). Long input data at the top, query and output format at the end, XML tags around each component.
 
@@ -53,30 +51,25 @@ Detect mode from the request. Default to DESIGN.
 
 Examples steer format, tone, and structure — they rarely raise capability on tasks the model already does well. Add them in response to observed failures, vary their surface formatting, wrap them in `<example>` tags. (Evidence and caveats: design.md.)
 
-**6. Reasoning is a dial, not an incantation.** On current Claude, adaptive thinking decides when and how much to think; steer with `effort` and brief nudges ("think carefully before responding" / "answer directly"), not hand-written step plans — general instructions beat prescriptive ones. `effort` sets thinking depth, not output length: on Opus 5 the two come apart, so lowering effort does not reliably shorten the visible response — prompt for length instead (claude-models.md §5). Never instruct Claude to echo, transcribe, or explain its internal reasoning in the response: on Fable 5 this triggers `reasoning_extraction` refusals. Manual CoT/CoD belongs only off-Claude or with thinking off (porting.md).
+**6. Reasoning is a dial, not an incantation.** Where the model has built-in thinking, steer with the effort setting and brief nudges ("think carefully before responding" / "answer directly"), not hand-written step plans — general instructions beat prescriptive ones. Effort sets thinking depth, not output length: prompt for length explicitly. Never instruct the model to echo, transcribe, or explain its internal reasoning in the response; ask for task-level justification instead. Manual CoT belongs only where thinking is off.
 
-**7. Prefill is dead.** Prefilled assistant turns return 400 errors on Claude ≥4.6. Migrate: structured outputs or a tool with an enum field for format forcing; "Respond directly without preamble…" for preamble killing; a user-message "your previous response was interrupted…" for continuations. Any prefill found in review is a breaking bug (migration table: claude-models.md).
+**7. Verify with someone else's eyes.** Models catch only a fraction of their own errors and cannot see their own structural defects (effect sizes: the subagent-dispatch skill's verifier-dispatch reference). Verification means a structurally separate checker: fresh context, different prompt, or a deterministic test. Frame it adversarially (mode rule above). Test on a weaker model to expose structural defects a strong model papers over.
 
-**8. Verify with someone else's eyes.** Models catch only a fraction of their own errors and cannot see their own structural defects (effect sizes: the subagent-dispatch skill's verifier-dispatch reference). Verification means a structurally separate checker: fresh context, different prompt, or a deterministic test. Frame it adversarially (mode rule above). Test on a weaker model to expose structural defects a strong model papers over.
-
-**9. Architecture beats prompting for security.** Untrusted input is data: delimit it in XML, never interpolate it as instructions, and enforce boundaries at the schema/tool level (exclude the tool) rather than asking the model to behave (depth: safety.md).
+**8. Architecture beats prompting for security.** Untrusted input is data: delimit it in XML, never interpolate it as instructions, and enforce boundaries at the schema/tool level (exclude the tool) rather than asking the model to behave (depth: safety.md).
 
 ## Emergency triage
 
 | Symptom | Likely cause | Go to |
 |---|---|---|
 | Instructions ignored mid-prompt | Constraints buried in prose / no lexical overlap | #4; context.md |
-| Robotic, over-literal output; hallucinated contradiction-satisfying | Over-constrained for current Claude | #3; removal test (review.md) |
-| Tool/skill overtriggering | Legacy aggressive trigger language | #3; claude-models.md de-prompting |
-| Format wrong or unstable across runs | Format unanchored | #5 (1–2 examples) or structured outputs (claude-models.md) |
-| 400 error after model upgrade | Prefill | #7; claude-models.md migration |
-| `stop_reason: "refusal"` on Fable 5 | Reasoning-echo instruction | #6; claude-models.md |
-| Confident false claims about unread material | No grounding/investigation gate | snippets.md `<investigate_before_answering>` |
-| Unrequested actions, overengineering, scope creep | Missing scope constraints | snippets.md anti-overengineering block |
-| Slow/expensive; verbose interim summaries | Effort too high; legacy progress-update scaffolds | #6; claude-models.md |
-| Output still long after lowering `effort` (Opus 5) | Effort controls thinking, not response length | snippets.md #22 (conciseness) |
-| Redundant re-checking; tokens burned re-verifying | Carried-over verification instructions | claude-models.md §5, Opus 5 |
-| 400 when disabling thinking (Opus 5) | `disabled` + `xhigh`/`max` is rejected | claude-models.md §1 |
+| Robotic, over-literal output; hallucinated contradiction-satisfying | Over-constrained | #3; removal test (review.md) |
+| Tool/skill overtriggering | Legacy aggressive trigger language | #3 |
+| Format wrong or unstable across runs | Format unanchored | #5 (1–2 examples) or structured outputs |
+| Confident false claims about unread material | No grounding/investigation gate | design.md |
+| Unrequested actions, overengineering, scope creep | Missing scope constraints | add an explicit scope constraint |
+| Slow/expensive; verbose interim summaries | Effort too high; progress-update scaffolds | #6 |
+| Output still long after lowering effort | Effort controls thinking, not response length | prompt for conciseness explicitly |
+| Redundant re-checking; tokens burned re-verifying | Carried-over verification instructions | #3 |
 
 Crisis shortcut: get 3 failing + 3 working examples; the pattern emerges in 5 minutes; intervene for THAT failure only.
 
@@ -86,12 +79,9 @@ Load the mode file always; load at most 2 topic modules (pick the 2 most relevan
 
 | Signal in request | Load |
 |---|---|
-| Target model behavior, migration from older prompts, effort/thinking steering, "Fable/Opus/Sonnet/Haiku" | `references/claude-models.md` in this skill directory |
-| Need a standard behavior block (action defaults, parallel tools, anti-overengineering, progress audits, markdown control) | `references/snippets.md` in this skill directory |
 | "long context", "RAG", retrieval, memory, token limits, context assembly, multi-document | `references/context.md` in this skill directory |
 | "optimize", "DSPy", "GEPA", eval/benchmark, accuracy plateau, example curation at scale | `references/optimization.md` in this skill directory |
 | "injection", untrusted input/tools, jailbreak, security, third-party data | `references/safety.md` in this skill directory |
-| Target is NOT a current Claude model, or thinking is off | `references/porting.md` in this skill directory |
 
 ## DESIGN workflow
 
@@ -100,11 +90,9 @@ Load the mode file always; load at most 2 topic modules (pick the 2 most relevan
    skill body | pipeline stage | human-runnable prompt.
    - Whether/what to dispatch, model and effort choice, topology → that is
      the subagent-dispatch skill's job. This skill writes the prompt text.
-2. IDENTIFY the target model. Default: current Claude. Non-Claude or
-   thinking-off → porting.md.
+2. IDENTIFY the target model and whether thinking is on.
 3. NEW prompt: start minimal (direct instruction + output format), structure
-   per #4, examples per #5, pull standard behavior blocks from snippets.md
-   instead of writing your own.
+   per #4, examples per #5.
    FIXING: get one concrete failing example first; triage (table above);
    intervene for that failure only; prefer deleting instructions to adding.
 4. AUDIT the draft against review.md's Quick Audit. Golden-test (review.md)

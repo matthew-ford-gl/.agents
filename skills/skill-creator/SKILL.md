@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: "Create, revise, evaluate, and improve Devin or Claude Code skills and reusable agent workflows. Use whenever a user asks to make, update, refactor, test, benchmark, troubleshoot, or improve the triggering of a SKILL.md or reusable agent definition. Not for: read-only auditing of an existing skill library without intent to revise (use skill-reviewer)."
+description: "Create, revise, evaluate, and improve Devin CLI skills and reusable agent workflows. Use whenever a user asks to make, update, refactor, test, benchmark, troubleshoot, or improve the triggering of a SKILL.md or reusable agent definition. Not for: read-only auditing of an existing skill library without intent to revise (use skill-reviewer)."
 argument-hint: "<skill creation or improvement task>"
 model: sonnet
 ---
@@ -18,7 +18,7 @@ Before building, confirm the skill is worth the context cost:
 - Can the host already do this well? Run the task once without a skill. No documented failure means do not build — if you did not watch the agent fail without the skill, you do not know whether the skill teaches the right thing.
 - If you cannot write three evals for it, do not build it.
 - Will it be used 5+ times? One-off tasks should be done inline.
-- Always-relevant and small? Put it in the repo's `AGENTS.md` / `CLAUDE.md` / `.context/` passive context instead. Passive inline context beats skill retrieval for content needed on every task.
+- Always-relevant and small? Put it in the repo's `AGENTS.md` / `.context/` passive context instead. Passive inline context beats skill retrieval for content needed on every task.
 - Deterministic, repeated computation? Use a script bundled in the skill, not prose.
 - Guaranteed enforcement on every event? Use a hook or gate, not a skill.
 
@@ -32,7 +32,7 @@ Complete this phase when every question above has an explicit answer and the ans
 | User-controlled side-effect macro (deploy, release, publish) | Skill with `disable-model-invocation: true` | Prevents the model from invoking it automatically. |
 | Background conventions the model applies, user never invokes | Skill with `user-invocable: false` | Reference-content archetype. |
 | Work that floods the main context (logs, search results, bulk reads) | **Subagent** | Isolation: explore in a separate window, return a distilled summary. |
-| Always-relevant, small project facts | **AGENTS.md / CLAUDE.md** | Passive context is consistently available. |
+| Always-relevant, small project facts | **AGENTS.md** | Passive context is consistently available. |
 | Both reusable instructions and isolation | Skill + fork/subagent dispatch | Use a brief, actionable prompt only. |
 
 Complete this phase when one row of the table is selected and matches the capability, invocation, and isolation needs captured so far.
@@ -100,7 +100,7 @@ Write imperative instructions in execution order. For each phase:
 
 Frontmatter rules:
 
-- `name`: lowercase kebab-case, matching the directory name. ≤64 characters; no leading/trailing/consecutive hyphens; no "anthropic" or "claude" unless the platform allows it.
+- `name`: lowercase kebab-case, matching the directory name. ≤64 characters; no leading/trailing/consecutive hyphens; no reserved vendor names unless the platform allows it.
 - `description`: third person, verb-first capabilities. Use when [triggers/contexts]. Not for: [near-miss exclusions]. Keep it under 1,024 characters; combined with `when_to_use` (if present) under 1,536 characters.
 - `argument-hint`: concise expected invocation input.
 - `model` or `compatibility`: include only when runtime requirements justify it.

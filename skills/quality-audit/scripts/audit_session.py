@@ -307,9 +307,7 @@ def command_status(args):
 def resolve_agent_md(repo):
     candidates = [
         repo / ".devin" / "agents" / "quality-auditor" / "AGENT.md",
-        repo / ".claude" / "agents" / "quality-auditor.md",
         Path.home() / ".agents" / "agents" / "quality-auditor" / "AGENT.md",
-        Path.home() / ".claude" / "agents" / "quality-auditor.md",
     ]
     for candidate in candidates:
         if candidate.is_file():
