@@ -2,7 +2,7 @@
 name: token-savers
 description: "Explains the RTK and Caveman token savers, then installs only their local-only parts on Windows, Linux or macOS after the user approves. Use when asked about saving tokens, cutting agent cost or context, 'what is RTK', 'what is caveman', or to install, check or remove RTK or Caveman. Not for: Caveman Cloud, adaptive model routing, rtk-proxy, building Caveman middleware into an app, or tuning prompts (use prompt-craft)."
 argument-hint: "[explain | install | status | uninstall]"
-model: swe
+model: sonnet
 ---
 
 # Token savers: RTK and Caveman
@@ -43,7 +43,7 @@ node --version
 caveman --version
 ```
 
-Detect OS (`uname -s`, or Windows) and whether Devin CLI is installed.
+Detect OS (`uname -s`, or Windows) and whether Devin CLI is installed. Also check for an existing `rtk hook` entry in `~/.claude/settings.json` and the Devin config `hooks` key, so a re-run does not add a second hook.
 
 Done when you can state per tool: installed / missing / wrong package.
 
@@ -55,7 +55,7 @@ Ask the user, using `ask_user_question` where available:
 - Whether to wire up Devin CLI.
 - RTK edition: full or `rtk-oss` (Apache-2.0 only).
 
-Stop on no. Do not install on silence.
+Stop on no. Do not install on silence. Before each mutating step below (installer command, settings edit, `npm install -g`, `caveman setup`), show the exact command or diff and wait for a yes. Complete when the user's choices are recorded.
 
 ### 3. Install RTK
 
@@ -64,19 +64,20 @@ Skip if `rtk gain` already works. Pick by OS; use `RTK_EDITION=oss` or `rtk-ai/t
 | OS | Command |
 |---|---|
 | Windows | `winget install rtk-ai.rtk` (open a new shell for PATH). Optional: `winget install BurntSushi.ripgrep.MSVC` since some filters need `rg` |
-| macOS / Linux | `brew install rtk-ai/tap/rtk` if brew exists, else `curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh` (installs to `~/.local/bin`; add to PATH) |
+| macOS / Linux | `brew install rtk-ai/tap/rtk` if brew exists, else download `https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh` to a temp file, show it to the user, and run it only after approval (installs to `~/.local/bin`; add to PATH). Never pipe it straight into `sh` |
 
 Never `cargo install rtk` (wrong crate); use `cargo install --git https://github.com/rtk-ai/rtk --branch master rtk` if cargo is the only route.
 
-Then wire Devin CLI if the user chose it. `rtk init --help` has no `devin` target: `rtk init -g` (target `claude`) edits `~/.claude/settings.json`, which Devin CLI also reads, so show that file name and get approval first. The hook it writes uses matcher `Bash`, but Devin's shell tool is named `exec`, so the hook never fires until the matcher is changed to `Bash|exec` in that file (or an equivalent `PreToolUse` entry running `rtk hook claude` is added under `hooks` in `~/.config/devin/config.json`; `%APPDATA%\devin\config.json` on Windows). Show the diff and get approval before editing. A later `rtk init -g` may reset the matcher. Hook edits change agent settings files, so use `--show` first and state the file being modified:
+Then wire Devin CLI if the user chose it. `rtk init --help` has no `devin` target, so use the default `claude` target:
 
-```sh
-rtk init -g --show               # preview the hook and the file it edits; then rerun without --show
-```
+1. `rtk init -g --show` previews the hook and names the file it edits (`~/.claude/settings.json`, which Devin CLI also reads by default). State that file and get approval.
+2. Run `rtk init -g`. It writes a `PreToolUse` hook with matcher `Bash` running `rtk hook claude`. Devin's shell tool is named `exec`, so that hook never fires as written.
+3. Back up the file, then change the matcher to `Bash|exec`. Alternatively add the same `PreToolUse` entry under the `hooks` key of the Devin config (`~/.config/devin/config.json`; `%APPDATA%\devin\config.json` on Windows). Show the diff and get approval before editing.
+4. A later `rtk init -g` may reset the matcher; re-check it after any RTK upgrade.
 
-The hook fires only on shell tool calls, not built-in Read/Grep/Glob. The agent must be restarted.
+The hook fires only on shell (`exec`) tool calls, not built-in read/grep/glob. The agent must be restarted.
 
-Done when `rtk --version` and `rtk gain` succeed, `echo '{"hook_event_name":"PreToolUse","tool_name":"exec","tool_input":{"command":"git status"}}' | rtk hook claude` prints `updatedInput` with `rtk git status`, the matcher covers `exec`, a real `git status` in a restarted Devin session raises the `rtk gain` command count, `rtk telemetry status` shows `enabled: no`, and `rtk init -g --show` lists the chosen agent.
+Done when `rtk --version` and `rtk gain` succeed, `echo '{"hook_event_name":"PreToolUse","tool_name":"exec","tool_input":{"command":"git status"}}' | rtk hook claude` prints `updatedInput` with `rtk git status`, the matcher covers `exec`, a real `git status` in a restarted Devin session raises the `rtk gain` command count, `rtk telemetry status` shows `enabled: no`, and `rtk init -g --show` reports the hook configured.
 
 ### 4. Install the Caveman skill
 
@@ -92,7 +93,7 @@ Add `-a <agent>` per chosen agent (`devin`, `codex`, `gemini-cli`, `windsurf`, `
 
 The skill does not auto-start for most agents; tell the user to type `/caveman` (`$caveman` in Codex) and say `stop caveman` to end it. To make it default, put `{"defaultMode": "caveman"}` in `~/.config/caveman/config.json`.
 
-Done when the skill file exists in the agent's skill directory.
+Done when `~/.agents/skills/caveman/SKILL.md` (or the directory the installer reports) exists. In Devin, the skill may also be activated by Caveman's own `SessionStart`/`UserPromptSubmit` hooks if present in `~/.claude/settings.json`.
 
 ### 5. Install the Caveman CLI (only if requested)
 
@@ -114,7 +115,7 @@ Done when `caveman telemetry status` reports off and `caveman setup` shows requi
 
 ### 6. Report
 
-State: what was installed, versions, which agent files changed, telemetry status for each tool, and that a restart is needed. If any step failed, say which and what was left half-done.
+State: what was installed, versions, which agent files changed (including `~/.claude/settings.json`, which Devin CLI loads), telemetry status for each tool, and that a restart is needed. If any step failed, say which and what was left half-done. Complete when that report has been given.
 
 ## Status and uninstall
 

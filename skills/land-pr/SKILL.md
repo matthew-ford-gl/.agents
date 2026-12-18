@@ -2,7 +2,8 @@
 name: land-pr
 description: "Autonomously takes over a GitHub or Azure DevOps PR branch, resolves actionable review feedback and failed CI, runs CI-equivalent pre-push checks, commits and pushes the fixes, resolves addressed threads, and reports remaining remote gates. Use when asked to land, finish, or get an existing PR ready to merge. Not for: opening a PR, static review without fixes, force-pushing, or merging the PR."
 argument-hint: "<PR number or URL (GitHub or Azure DevOps)>"
-disable-model-invocation: true
+triggers:
+  - user
 model: sonnet
 ---
 

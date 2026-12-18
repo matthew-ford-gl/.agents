@@ -416,7 +416,7 @@ session, and readable by the coordinator and subagents.
 10. **Drive the new PR to green using `land-pr`.** This is what takes the run from an opened
     PR to a green one instead of stopping at step 9.
 
-    `land-pr` has `disable-model-invocation: true`, so it cannot be invoked via the Skill
+    `land-pr` has `triggers: [user]`, so it cannot be invoked via the skill
     tool from here (same constraint the skill itself documents for `merge-default-branch`).
     Resolve `land-pr` using project-before-user precedence:
     `.devin/skills/land-pr/SKILL.md` → `~/.agents/skills/land-pr/SKILL.md` and follow its phases directly against the PR you

@@ -2,7 +2,7 @@
 name: phased-plan-executor
 description: "Executes an executor-ready phased remediation plan in one of two controlled modes: one worktree-isolated phase that stops before integration, or an approved multi-phase programme that uses disposable workstream contexts and opens bounded PRs. Use when asked to execute a numbered quality-audit phase, run the next remediation phase, or work an entire READY quality-audit report across multiple PRs. Not for: producing a plan, merging PRs, or general feature delivery."
 argument-hint: "<plan file path> <phase number | all>"
-model: opus # cross-workstream reconciliation and programme dependency decisions need strong judgment
+model: opus
 ---
 # Phased Plan Executor
 

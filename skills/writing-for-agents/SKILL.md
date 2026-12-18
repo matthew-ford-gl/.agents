@@ -2,7 +2,7 @@
 name: writing-for-agents
 description: "Guides how to write and structure agent-consumed instructions and reference documents, including SKILL.md, AGENT.md, AGENTS.md, rules, and documents reached through their pointers. Use when writing or editing SKILL.md, AGENT.md, AGENTS.md, rules, or documents reached through their pointers. Not for: skill frontmatter/eval mechanics — use skill-creator for that; wording an individual prompt's text — use prompt-craft for that."
 argument-hint: "<instruction-writing task>"
-model: sonnet  # editing/reviewing instruction prose is style-and-structure judgement over prior drafts, not multi-step or multi-agent reasoning; sonnet is sufficient
+model: sonnet
 ---
 
 # Writing for Agents

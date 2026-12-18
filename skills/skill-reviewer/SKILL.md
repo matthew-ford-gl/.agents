@@ -4,13 +4,13 @@ description: >-
   Audit one skill or the whole skills/ library against skill-creator's own
   frontmatter, body, and validation rules — pre-gate justification, naming,
   description formula, size/reference structure, and the section-8 completion
-  checklist. Reports graded findings and fixes them on request. Use when
+  checklist. Reports graded findings and, after approval, fixes them. Use when
   asked to grade, audit, or check one skill or the whole skills library
   against skill-creator's rules. Not for drafting or revising a skill from
   scratch (use skill-creator) and not for live trigger/eval testing
   (static rule-checking only).
 argument-hint: "[skill-name | path] (empty = whole skills/ library)"
-model: swe  # rule-checking against a fixed, already-loaded ruleset is reasoning-bound, not knowledge-bound — swe is sufficient and keeps cost down across up to 8 parallel per-skill passes
+model: swe
 ---
 
 # Skill Reviewer
@@ -33,6 +33,8 @@ Read `<that root>/skill-creator/SKILL.md` in full — this is the ruleset every 
 
 If no candidate root contains a `skill-creator/SKILL.md`, stop and tell the human there is no ruleset to grade against.
 
+Complete when one root is chosen and the ruleset text is loaded.
+
 ## Phase 2: Resolve the Target Set
 
 Parse `$ARGUMENTS`:
@@ -44,11 +46,13 @@ For each target skill, read its full directory: `SKILL.md` plus everything under
 
 If the resolved target set is empty, stop and tell the human — do not run reviews on nothing.
 
+Complete when the target skill list is fixed.
+
 ## Phase 3: Chunk and Fan Out
 
 One skill = one chunk. Cap concurrent passes at 8 per wave — if there are more, run 8 at a time, waiting for each wave before starting the next.
 
-Launch one `subagent_general` subagent per chunk (no dedicated review persona exists for this, and reviewing one skill's worth of skills doesn't clear skill-creator's own "used 5+ times" bar for minting a new agent). Give each pass:
+Launch one `subagent_general` subagent per chunk (no dedicated review persona exists for this). Tell each pass it is read-only and must not edit files. Give each pass:
 
 - The full skill-creator ruleset text from Phase 1.
 - The target skill's full file contents (not paths) — `SKILL.md` and everything under `references/`, `scripts/`, `assets/`.
@@ -105,7 +109,7 @@ No violations found. Every reviewed skill matches skill-creator's rules.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-Findings only — no changes are made in this step.
+Findings only — no changes are made in this step. Complete when the report is printed.
 
 ## Phase 5: Fix on Approval — STOP and ask
 
@@ -123,5 +127,5 @@ Wait for the human's response.
 - **Yes**:
   1. For each Critical/Major/Minor finding, apply the fix directly to the affected skill's `SKILL.md` or resource file.
   2. Never auto-fix advisory (§0 pre-gate) findings — those may mean deleting or relocating the skill entirely, which is a human decision. Leave them listed in the final report.
-  3. After all edits, re-check: frontmatter still parses, `name` still matches its directory, and every reference/script path referenced from `SKILL.md` still resolves.
+  3. Edit only the target skills' own files; no network access, installs, or deletions. After all edits, re-check: frontmatter still parses, `name` still matches its directory, and every reference/script path referenced from `SKILL.md` still resolves.
   4. Report exactly which files changed, which findings were fixed, and which remain (advisory items, or anything that couldn't be safely auto-fixed) — call those out explicitly rather than dropping them silently.

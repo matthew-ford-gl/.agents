@@ -18,6 +18,7 @@ def parse_args():
     parser.add_argument("--title", required=True)
     parser.add_argument("--description-file", required=True, type=Path)
     parser.add_argument("--work-item", action="append", default=[])
+    parser.add_argument("--expect-sha256", help="Fail unless the description file hash matches the previewed one")
     parser.add_argument("--execute", action="store_true")
     return parser.parse_args()
 
@@ -30,30 +31,35 @@ def main():
     if args.source == args.target:
         raise SystemExit("Source and target branches must differ")
 
-    command = [
-        "az", "repos", "pr", "create",
-        "--source-branch", args.source,
-        "--target-branch", args.target,
-        "--title", args.title,
-        "--description", *description.splitlines(),
-        "--org", args.org,
-        "--project", args.project,
-        "--repository", args.repository,
-        "--output", "json",
-        "--only-show-errors",
-    ]
-    if args.work_item:
-        command.extend(["--work-items", *args.work_item])
+    def build(title, description_ref):
+        command = [
+            "az", "repos", "pr", "create",
+            "--source-branch", args.source,
+            "--target-branch", args.target,
+            "--title", title,
+            "--description", description_ref,
+            "--org", args.org,
+            "--project", args.project,
+            "--repository", args.repository,
+            "--output", "json",
+            "--only-show-errors",
+        ]
+        if args.work_item:
+            command.extend(["--work-items", *args.work_item])
+        return command
 
+    digest = hashlib.sha256(description.encode("utf-8")).hexdigest()
     preview = {
-        "command": command,
-        "description_sha256": hashlib.sha256(description.encode("utf-8")).hexdigest(),
+        "command": build(args.title, f"@{args.description_file}"),
+        "description_sha256": digest,
         "execute": args.execute,
     }
     if not args.execute:
         print(json.dumps(preview, indent=2))
         return
 
+    if args.expect_sha256 and args.expect_sha256 != digest:
+        raise SystemExit("Description file changed since the preview (sha256 mismatch)")
     az = shutil.which("az")
     if not az:
         raise SystemExit("az CLI not found on PATH")
@@ -61,11 +67,7 @@ def main():
         desc_file, title_file = Path(tmp, "description.md"), Path(tmp, "title.txt")
         desc_file.write_text(description, encoding="utf-8")
         title_file.write_text(args.title, encoding="utf-8")
-        run = list(command)
-        run[run.index("--title") + 1] = f"@{title_file}"
-        i = run.index("--description")
-        j = next(k for k in range(i + 1, len(run)) if run[k].startswith("--"))
-        run[i + 1:j] = [f"@{desc_file}"]
+        run = build(f"@{title_file}", f"@{desc_file}")
         result = subprocess.run([az, *run[1:]], text=True, capture_output=True)
     if result.returncode:
         sys.stderr.write(result.stderr)

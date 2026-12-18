@@ -6,13 +6,10 @@ description: >-
   users will run elsewhere. Two modes: design and adversarial review. Covers
   de-prompting, few-shot design, output-schema ordering, context engineering,
   prompt security, and optimization. Use when writing, improving,
-  debugging, reviewing, or migrating any prompt. Not for: creating, reviewing,
+  debugging, reviewing, or migrating any prompt ("write a prompt", "improve this
+  prompt", "system prompt for", "why does my prompt fail"). Not for: creating, reviewing,
   or testing skill files (use skill-creator); routine subagent delegation
   prompts (use subagent-dispatch).
-when_to_use: >-
-  Triggers: "write a prompt", "improve this prompt", "fix this prompt",
-  "system prompt for", "review this prompt", "audit this prompt", "why does
-  my prompt fail", "migrate this prompt", "prompt engineering".
 argument-hint: "[prompt text | file path | review <target>]"
 model: opus
 ---

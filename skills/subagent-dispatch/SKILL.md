@@ -7,14 +7,11 @@ description: >-
   verifier agents. Use before any run_subagent call: spawning subagents,
   fanning out work across files or research angles, delegating exploration
   or review, briefing a verifier, or deciding whether delegation is worth it
-  at all. Not for: wording a prompt that isn't an agent dispatch (use
+  at all ("dispatch an agent", "fan out", "run agents in parallel", "have an
+  agent verify"). Not for: wording a prompt that isn't an agent dispatch (use
   prompt-craft) or authoring reusable skill and agent definition files —
   structure, frontmatter, and evals (use skill-creator); their prompt bodies
   (use prompt-craft).
-when_to_use: >-
-  Before calling run_subagent. Trigger phrases: dispatch an agent, spawn a
-  subagent, use subagents, fan out, parallelize with agents, delegate this
-  search, research, or review, have an agent verify, run agents in parallel.
 model: sonnet
 ---
 
@@ -22,7 +19,7 @@ model: sonnet
 
 Guidance for writing `run_subagent` calls. A subagent is a context-isolation tool: it spends tokens in its own window and returns a distilled summary, so your window stays clean. That isolation is also the failure surface — the delegation prompt is the only channel in, and the return summary is the only channel out. Keep both channels precise.
 
-Platform mechanics: `references/mechanics.md` in this skill directory · Orchestration patterns: `references/patterns.md` in this skill directory · Verifier dispatch: `references/verifier-dispatch.md` in this skill directory
+Read `references/mechanics.md` for tool and profile behaviour, `references/patterns.md` for orchestration patterns and fan-out sizing evidence, and `references/verifier-dispatch.md` before dispatching a verifier.
 
 ## Tools
 
@@ -32,11 +29,11 @@ Platform mechanics: `references/mechanics.md` in this skill directory · Orchest
 | Wait or follow up | `read_subagent` (`agent_id`, `block`, `timeout`); `resume` on `run_subagent` sends a new prompt to an existing subagent |
 | No delegation surface | Work inline and say so |
 
-Only dispatch when the user has asked for subagents or a skill you are following requires them.
+Dispatch only when the task warrants it under §1, the user has asked for subagents, or a skill you are following requires them.
 
 ## 1. The dispatch gate
 
-Agents cost roughly 4x the tokens of working inline; multi-agent fan-outs cost roughly 15x. Delegation pays for itself only when isolation or parallelism buys something. Deciding how to dispatch is itself the first dispatch decision.
+Agents typically cost several times the tokens of working inline, and multi-agent fan-outs several times more (reported figures: ~4x and ~15x). Delegation pays for itself only when isolation or parallelism buys something. Deciding how to dispatch is itself the first dispatch decision.
 
 | Situation | Route | Why |
 |---|---|---|
@@ -81,11 +78,11 @@ Add a CONTEXT block when the agent needs state from this conversation:
 - For multi-dispatch chains, the goal anchor: `ORIGINAL GOAL / COMPLETED SO FAR / CURRENT SUBTASK / REMAINING PLAN` — agents drift off-goal within 10–15 steps without it (ReCAP).
 - Any `AGENTS.md` rule the task depends on (e.g. "ignore vendor/"), restated in the prompt.
 
-**Subagents don't inherit your skills.** A fresh subagent has zero awareness of skills you've used. Tell it explicitly which skill file to read, as a flat line at the top of the prompt, with the path resolved before dispatch — agents execute flat `Read(...)` lines but skip nested directives like "follow every instruction in that file":
+**Subagents don't inherit your skills.** A fresh subagent has zero awareness of skills you've used. Tell it explicitly which skill file to read, as a flat line at the top of the prompt, with the path resolved before dispatch — agents execute flat "Read the file …" lines but skip nested directives like "follow every instruction in that file":
 
 ```
-Read(/abs/path/to/SKILL.md)
-Read(/abs/path/to/reference.md)
+Read the file /abs/path/to/SKILL.md
+Read the file /abs/path/to/reference.md
 ```
 
 Write the objective as an outcome, not actions:
@@ -162,8 +159,3 @@ When a dispatch goes wrong, fix the prompt before the model — prompt engineeri
 | Shallow results on hard task | Model or effort too low | Raise the tier (§3); if single attempts still fail, dispatch 3–5 short scoped attempts and majority-vote (`references/patterns.md` §2) |
 | Subagent context overflow | Oversized delegated job | Scope to fit; split the task, not the window |
 
-## 7. Going deeper
-
-See the reference pointers given inline near the top of this file (mechanics, patterns, verifier-dispatch).
-
-Authoring a reusable subagent `AGENT.md` definition — file structure, frontmatter, and evals → the `skill-creator` skill; its prompt body → the `prompt-craft` skill.

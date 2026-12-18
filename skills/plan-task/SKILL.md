@@ -84,22 +84,19 @@ resolve its file by checking, in order, and using the first that exists:
 
 For how to launch parallel agents (Devin CLI `run_subagent` with profile-fallback and
 halt-on-failure), resolve `orchestrator`'s file with the pattern above and follow its own
-"Spawning mechanism" section rather than a restatement here. The `subagent-dispatch` skill's dispatch guidance applies equally to every parallel-launch
-step below.
+"Spawning mechanism" section rather than a restatement here. The `subagent-dispatch` skill's
+dispatch guidance applies equally to every parallel-launch step below.
 
 **Nesting rule:** the Orchestrator and Director are roles this session plays inline, never
 subagents. Subagents are one level deep only (`domain-modeller`, analysts, personas, reviewers,
 implementers).
 
-Additions specific to this pipeline: the three Phase B analysts have no AGENT.md, so launch
-them with `profile: "subagent_general"`.
-Analysts write their own output file to the absolute path given, under the same rule as personas.
-**Discussion personas** (guardian, craftsman, pragmatist, architect, user-advocate, historian)
-must be able to write their own output file, but Devin CLI named persona profiles are
-read-only. Launch each with `profile: "subagent_general"`, passing the persona's
-full AGENT.md (path-resolved) as the prompt prefix plus the absolute output path, and require
-it to write its complete, verbatim output to that path. Never condense a persona's output when
-saving.
+Additions specific to this pipeline: analysts and discussion personas (guardian, craftsman,
+pragmatist, architect, user-advocate, historian) must write their own output file, but named
+persona profiles are read-only. Launch every analyst and persona with
+`profile: "subagent_general"`. The three Phase B analysts have no AGENT.md. For a persona, pass its
+full AGENT.md (path-resolved) as the prompt prefix. Give each the absolute output path and require
+it to write its complete, verbatim output there. Never condense a persona's output when saving.
 
 ## Phase B: Parallel Analysis (3 agents simultaneously)
 
@@ -152,8 +149,8 @@ worktree only for a specific claim it must verify. Each output must begin with a
 summary` of at most 10 lines: verdict (support / support with changes / oppose), top concerns,
 required changes, Safety Veto yes/no.
 
-Output files are written by each persona subagent per the Spawning mechanism; save a persona's
-output verbatim yourself only if its host cannot write files.
+Output files are written by each persona subagent per the Spawning mechanism; if a subagent
+fails to write its file, save its returned output verbatim yourself.
 
 Panel (omit those not selected):
 

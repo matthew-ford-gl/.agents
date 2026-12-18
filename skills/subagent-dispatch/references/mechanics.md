@@ -26,7 +26,7 @@ Platform facts for dispatching subagents and writing reusable agent definition f
 | `subagent_explore` | Read-only (grep, glob, read, web_search) | Codebase exploration and research |
 | `subagent_general` | Full (read, write, edit, exec) | Foreground can prompt for tool approval; in the background unapproved tools are auto-denied |
 
-Named profiles from `agents/<name>/AGENT.md` (for example `code-reviewer`, `architect`) are also accepted as `profile` values when the runtime recognizes them.
+Named profiles from `agents/<name>/AGENT.md` (for example `code-reviewer`, `architect`) are also accepted as `profile` values when the runtime recognizes them; if one is rejected, retry with `subagent_general` and put the AGENT.md content in the prompt (observed behaviour; confirm with `run_subagent` errors).
 
 ## 3. Custom agent definitions
 
@@ -66,6 +66,6 @@ It does NOT receive: your conversation history, skills you invoked, or files you
 
 ## 7. Gotchas
 
-- **Definition reload.** File-based agent definitions load when the session starts; restart after editing one on disk.
+- **Definition reload.** File-based agent definitions are most reliably picked up at session start; restart after editing one on disk (observed, not documented).
 - **Spawn-bias.** Models oscillate between over-delegating (spawning a subagent where a direct grep suffices) and under-delegating (iterating serially over a fan-out-shaped task). State trigger conditions in both directions when writing orchestration prompts: when to spawn AND when to work directly.
 - **URL-embedded injection.** Models follow URL-embedded injections in untrusted tool output at markedly higher rates than plain-text ones. Strip URL fragments/anchors from untrusted output before navigation, treat untrusted URLs as tool-call arguments behind the schema gate, and log navigated URLs (numbers: the prompt-craft skill's safety reference).

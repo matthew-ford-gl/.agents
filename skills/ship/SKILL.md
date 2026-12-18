@@ -1,8 +1,8 @@
 ---
 name: ship
-description: "Routes and delivers a task end-to-end through the proportionate planning path, specialist review gates, implementation, validation, and a PR. Use when the user asks to ship, implement, or deliver a one-shot change and wants one plan-approval checkpoint before autonomous execution. Not for: per-route UI iteration loops (use iterate), planning without implementation (use plan-task), or an existing PR (use land-pr)."
+description: "Routes and delivers a task end-to-end through the proportionate planning path, specialist review gates, implementation, validation, and a PR. Use when the user asks to ship, implement, deliver, or build and open a PR for a one-shot change and wants one plan-approval checkpoint before autonomous execution. Not for: per-route UI iteration loops (use iterate), planning without implementation (use plan-task), or an existing PR (use land-pr)."
 argument-hint: "<task to ship>"
-model: sonnet # routing and one-shot orchestration need reliable multi-step tool use; strategic work is delegated to plan-task's stronger model
+model: sonnet
 ---
 # Ship
 
@@ -10,7 +10,7 @@ Task: `$ARGUMENTS`
 
 Use one front door and select the planning depth from repository evidence. The human approves the
 selected plan once; after approval, execution owns ordinary technical corrections and returns only
-for decisions that change the accepted mandate.
+for decisions that change the accepted mandate. Plan approval covers creating a branch, committing, pushing it, and opening the PR; it never covers force-pushes, history rewrites, or work outside the accepted scope.
 
 ## 1. Load enough context to route
 
@@ -49,12 +49,12 @@ State the route and one-line evidence. Complete when exactly one route is select
 ## 3. Dispatch the selected workflow
 
 For **STRATEGIC**, resolve `plan-task` using project-before-user precedence:
-`.devin/skills/plan-task/SKILL.md` → `~/.agents/skills/plan-task/SKILL.md`. Invoke it through the
-host skill mechanism when available; otherwise read and follow the resolved file. Pass `$ARGUMENTS`
+`.devin/skills/plan-task/SKILL.md` → `~/.agents/skills/plan-task/SKILL.md`. Invoke it with the
+`skill` tool; if that fails, read and follow the resolved file. Pass `$ARGUMENTS`
 and the routing evidence. `plan-task` owns strategic debate, the human acceptance gate, and its
 pre-approved Orchestrator handoff. Do not run a second plan or Orchestrator invocation afterward.
 When `plan-task` is followed inline rather than invoked as a skill, the debate runs at this
-session's model, not `plan-task`'s configured model, so prefer skill invocation when the host supports it.
+session's model, not `plan-task`'s configured model, so prefer skill invocation.
 
 For **DIRECT**, resolve Orchestrator using project-before-user precedence:
 `.devin/agents/orchestrator/AGENT.md` → `~/.agents/agents/orchestrator/AGENT.md`. Read it and execute

@@ -1,8 +1,8 @@
 ---
 name: analyse-bug
-description: "Root cause analysis pipeline for a bug. Runs structured investigation phases — intake, correlation, hypothesis ranking, evidence classification, multi-persona discussion — and writes a ROOT-CAUSE.md only when the primary hypothesis reaches live-data confirmation. Use when a bug ticket, symptom, or regression needs root-causing before a fix. Not for: greenfield feature design, or pure investigate-repo lookups with no fix intent."
+description: "Root-cause a bug through structured investigation — intake, correlation, hypothesis ranking, evidence classification, multi-persona discussion — and write a ROOT-CAUSE.md only once live data confirms the primary hypothesis. Use when a bug ticket, symptom, or regression needs root-causing before a fix. Not for: greenfield feature design, or pure investigate-repo lookups with no fix intent."
 argument-hint: "<bug description, ticket ID, or symptom>"
-model: opus  # multi-persona debate and evidence-weighted root-cause synthesis need stronger reasoning than routine tasks
+model: opus
 ---
 You are running a structured root cause analysis pipeline for a bug.
 
@@ -29,6 +29,8 @@ If a prior documented incident matches this symptom, confirm it applies before r
 
 Pass all loaded project context to any agents you spawn.
 
+Complete when project instructions and matching standards are loaded and any matching past incident has been checked.
+
 ---
 
 ## Phase 1: Intake
@@ -44,6 +46,8 @@ Extract and record:
   - Started after a specific date → likely tied to a deployment or config change
 - **Reproduction steps**: what sequence of actions triggers the bug?
 - **Error messages**: exact error text, status codes, stack traces
+
+Write the record to `bugs/{id}/intake.md`. Complete when symptom, first occurrence, blast radius, reproduction steps, and error text are all recorded or marked unknown.
 
 ---
 
@@ -62,6 +66,8 @@ Before investigating the code, correlate the symptom with observable system stat
    git log --oneline --since="{first_error_date - 14d}" -- {path/to/writer}
    ```
    A recent commit touching the write path near the first error date is a strong signal.
+
+Live-data access in this and later phases is read-only: queries and log reads only, never writes. Complete when the error signature, first occurrence, trend and nearby changes are recorded.
 
 ---
 
@@ -141,7 +147,7 @@ With confirmed hypotheses, run a brief structured debate from four lenses (inlin
 **Director lens**: Is the fix a config change, a code change, or a process change? What is the risk of the fix itself?
 **Historian lens**: Has this pattern appeared before? Is this a REPEAT BUG, PATTERN RECURRENCE, or NEW BUG?
 
-The discussion should be concise — its job is to validate the fix direction, not re-investigate.
+The discussion should be concise — its job is to validate the fix direction, not re-investigate. Complete when each lens has a one-line position and the fix direction is confirmed or revised.
 
 ---
 
@@ -163,7 +169,7 @@ Load the template at `assets/templates/stop-box.md`, fill it in, and print it ve
 Wait for human response before proceeding.
 
 - **Stop**: report artifact locations and exit.
-- **Fix**: proceed to Phase 7.
+- **Fix**: authorises Phases 7-9, including creating a branch, committing, pushing, and opening a PR. Proceed to Phase 7.
 
 ---
 

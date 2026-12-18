@@ -1,7 +1,7 @@
 ---
 name: retro
 description: "Lightweight end-of-session self-reflection that captures repeated friction, rediscovery, and user corrections as improvement candidates for skills, agents, hooks, and repo context — appended to a persistent findings ledger. Use when the session is wrapping up, on phrasings like 'wrap up', 'we're done', 'end of session', or before a handoff. Not for: deep post-task reconstruction of artifacts and PRs (use retrospective), or handoff document production (use handoff)."
-model: swe  # short in-session checklist + one ledger append; judgement is classification, not investigation
+model: swe
 ---
 
 # Retro — end-of-session self-reflection
@@ -28,7 +28,7 @@ If a session-stats sidecar exists for this session (`~/.agents/session-stats/<se
 |---|---|
 | Repo-specific command/setup/convention rediscovered | That repo's `AGENTS.md` |
 | Cross-repo action pattern with judgement | New skill, or extend an existing one |
-| Existing skill didn't fire on its use case | Fix its `description`/`when_to_use` — never a new skill |
+| Existing skill didn't fire on its use case | Fix its `description` — never a new skill |
 | Generic/unpinned subagent dispatch for a stable role | Named agent or `model:` pin question |
 | Mechanical repeated API/command calls | Script inside a skill |
 | One-off, unlikely to recur | Discard — do not log |

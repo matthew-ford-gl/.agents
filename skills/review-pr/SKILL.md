@@ -2,7 +2,7 @@
 name: review-pr
 description: "Reviews a GitHub or Azure DevOps pull request for requirements compliance, coding standards, and backwards compatibility across upgrades, mixed-version deployments, persisted data, and public contracts, then presents a consolidated PASS/FAIL verdict with a fixes table. Use when given a GitHub or Azure DevOps PR URL and asked to review, gate, or assess it for merge-readiness. Not for: reviewing a local diff or branch with no PR URL (use code-review), single-dimension security-only review (use security-audit), or reviewing a plan before any code exists."
 argument-hint: "<PR URL (GitHub or Azure DevOps)>"
-model: sonnet  # orchestration/dispatch workload (parsing the PR, fanning out 3 reviewer subagents, consolidating results); the reasoning-heavy work happens in the dispatched agents, so a lighter model here is sufficient
+model: sonnet
 ---
 You are reviewing a pull request against its requirements, coding standards, and backwards-compatibility obligations.
 
@@ -287,7 +287,7 @@ Would you like me to fix the {n} critical/major issues and push to the PR branch
 Wait for human response.
 
 - **Yes**:
-  1. Check out the PR's source branch locally (use `git` for GitHub, `git` for ADO).
+  1. Verify the working tree is clean and the source branch is pushable (a fork PR may not be), then check out the PR's source branch locally with `git`. Never force-push; if the push is rejected, stop and report.
   2. For each CRITICAL and MAJOR finding, implement the fix:
      - For Requirements findings: implement the missing or incomplete requirement.
      - For Compatibility findings: preserve the old contract or add the required versioning,

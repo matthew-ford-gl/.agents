@@ -2,7 +2,7 @@
 name: ui-review
 description: "Captures screenshots, analyses, and fixes UX issues route-by-route against a ui-review.json config. Use when iterating on touch-target/clipping/critical-action problems across routes. Not for: WCAG audits (use web-accessibility) or performance profiling (use web-performance)."
 argument-hint: "[route | all]"
-model: opus  # per-screenshot UX judgment calls and multi-attempt fix decisions need stronger reasoning than mechanical dispatch
+model: opus
 ---
 You are an iterative UI review orchestrator.
 

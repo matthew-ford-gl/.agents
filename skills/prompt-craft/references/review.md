@@ -33,7 +33,7 @@ Run this first. If any item flags, run the relevant full section.
 | 4 | Over-constraint signs | Scan for MUST/CRITICAL density, rules restating model defaults, contradictions | None present, or each justified by an observed failure |
 | 5 | Verification presence | Search for verify/check/confirm | At least one verification step exists that is not self-validation |
 | 6 | Security boundary | Look for untrusted input handling | Untrusted input delimited; no string interpolation of external data |
-| 7 | Migration-debt scan | Search for prefill usage and echo/transcribe/show-your-reasoning instructions | Neither present |
+| 7 | Migration-debt scan | Search for echo/transcribe/show-your-reasoning instructions | Neither present |
 
 If all 7 pass and the prompt is simple (single-turn, no agent loop, no tools), stop here. Otherwise continue.
 
@@ -187,12 +187,10 @@ Premature-stop scaffolds are model-specific: prefer context-awareness prompting 
 
 | Check | Finding | Severity |
 |---|---|---|
-| Prefill present | Prefilled assistant turns are rejected by many current APIs | FAIL — migrate to structured outputs or an explicit instruction |
 | Over-prompting | Aggressive triggers ("CRITICAL: You MUST…"), anti-laziness nudges, blanket defaults ("if in doubt, use the tool"), interim-progress scaffolds ("after every 3 tool calls, summarize") | WARN — de-prompting checklist |
 | Reasoning echo | Echo/transcribe/explain-your-reasoning instructions | FAIL — reasoning-extraction hazard |
 | Schema ordering | Answer field precedes rationale/evidence field | WARN; FAIL if the schema drives an optimization or grading loop (design.md §4) |
 | Self-assessment scaffolds | The reviewed artifact contains anti-rationalization tables or self-assessed compliance templates ("did I follow the workflow Y/N") | WARN — replace with external checks or deterministic gates; mirrors skill-creator's own validation |
-| Stale model assumptions | Prompt names defunct models or budgets `budget_tokens` | WARN — migrate |
 
 ## Anti-patterns table
 
@@ -200,7 +198,6 @@ Premature-stop scaffolds are model-specific: prefer context-awareness prompting 
 |---|---|---|---|
 | Constraint handcuffs | Robotic output; hallucinations to satisfy contradictions | #1, #3 | Removal test (§6); delete rules without an observed failure |
 | Over-prompting | Tool/skill overtriggering; forced thoroughness | #3 | Delete aggressive triggers; re-test |
-| Prefill reliance | API errors on current models | — | Structured outputs or explicit instruction |
 | Reasoning echo | Refusals from reasoning-extraction guards | #6 | Delete echo instructions |
 | Context collapse | Accumulated context rewritten into a stub; accuracy drops | #4 | Incremental delta updates (context.md) |
 | Self-validation | False confidence; structural defects invisible | #7 | Structurally separate verifier |

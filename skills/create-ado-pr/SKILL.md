@@ -1,6 +1,6 @@
 ---
 name: create-ado-pr
-description: "Creates a well-formed Azure DevOps pull request with reviewed title, Markdown description, source/target branches, and repository coordinates by using Azure CLI safely. Use when explicitly asked to create, open, or raise a new PR in Azure DevOps. Pushes the source branch (plain push) if needed. Not for: GitHub PRs, reviewing or updating an existing PR, force-pushing, completing or merging PRs."
+description: "Create a well-formed Azure DevOps pull request, pushing the source branch with a plain push if needed, with a reviewed title, Markdown description, branches, and repository coordinates through Azure CLI. Use when explicitly asked to create, open, or raise a new PR in Azure DevOps. Not for: GitHub PRs, reviewing or updating an existing PR, force-pushing, completing or merging PRs."
 argument-hint: "[source branch] [target branch] [optional title/work items]"
 model: swe
 ---
@@ -16,8 +16,8 @@ Invocation authorizes creating one Azure DevOps pull request after its content a
 1. Read repository instructions (`AGENTS.md`, and applicable linked context).
 2. Run `git status --short --branch`, `git remote get-url origin`, `git branch --show-current`, and `git log --oneline --decorate -10`.
 3. Confirm the origin is Azure DevOps and resolve the source branch from `$ARGUMENTS` or the current branch. Resolve the target from `$ARGUMENTS`, repository instructions, or the remote default branch; do not assume `main` when it can be inspected.
-4. Verify the source differs from the target and has a remote ref. If it is not pushed or is ahead of its remote ref, run a plain `git push -u origin <source>` (no force). Stop and ask only if the remote has diverged.
-5. Resolve organization, project, and repository from the origin URL. Use `az devops configure --list` only to fill missing values, and ask for any value that remains ambiguous.
+4. Verify the source differs from the target and has a remote ref. If it is not pushed or is ahead of its remote ref, push it under the authorization above (plain `git push -u origin <source>`). Stop and ask only if the remote has diverged.
+5. Resolve organization, project, and repository from the origin URL. Use `az devops configure --list` only to fill missing values, and ask for any value that remains ambiguous. Resolve the repository ID with `az repos show --org <org-url> --project <project> --repository <repository> --query id -o tsv`.
 
 Complete when organization URL, project, repository, source branch, and target branch are explicit and the source exists remotely.
 
@@ -51,13 +51,13 @@ Complete when the PR preview contains no placeholders, unsupported claims, or am
 
 ## Phase 4: Validate and create with Azure CLI
 
-Resolve Python 3 as `python3`, `python`, or `py -3`. Run the bundled wrapper without `--execute` first:
+Resolve Python 3 by trying `python3`, then `python`, then `py -3`; `<skill-dir>` is the directory containing this SKILL.md. Run the bundled wrapper without `--execute` first:
 
 ```text
 <python> <skill-dir>/scripts/create_ado_pr.py --org <org-url> --project <project> --repository <repository> --source <source> --target <target> --title <title> --description-file <temp-file> [--work-item <id> ...]
 ```
 
-Inspect its JSON preview. Proceed only when `command[0:4]` is `az repos pr create`, all coordinates match Phase 1, and `description_sha256` identifies the previewed file. Then rerun the same command with `--execute` appended. Never replace the wrapper with shell interpolation of multiline Markdown.
+Inspect its JSON preview. Proceed only when `command[0:4]` is `az repos pr create`, all coordinates match Phase 1, and `description_sha256` identifies the previewed file. Then rerun the same command with `--execute --expect-sha256 <description_sha256>` appended. Never replace the wrapper with shell interpolation of multiline Markdown.
 
 If Azure CLI reports authentication failure, stop and ask the user to authenticate. For any other error, report the command's stderr without retrying with broader permissions, policy bypass, or altered coordinates.
 
