@@ -1,8 +1,8 @@
 ---
 name: create-ado-work-item
-description: "Creates a well-formed Azure DevOps work item with reviewed title, type, description, acceptance criteria or custom fields, classification paths, assignment, and optional parent relation by using Azure CLI safely. Use when explicitly asked to create, file, or raise an ADO bug, story, task, or other work item. Not for: GitHub issues, updating existing work items, bulk imports, deleting items, or changing project process configuration."
+description: "Create a well-formed Azure DevOps work item with a reviewed title, type, description, acceptance criteria or custom fields, classification paths, assignment, and optional parent relation through Azure CLI. Use when explicitly asked to create, file, or raise an ADO bug, story, task, or other work item. Not for: GitHub issues, updating existing work items, bulk imports, deleting items, or changing project process configuration."
 argument-hint: "<type> <title> [description/fields/parent]"
-model: haiku
+model: swe
 ---
 
 # Create Azure DevOps Work Item
@@ -32,7 +32,7 @@ Complete when the preview has no placeholders, unsupported claims, invalid field
 
 ## Phase 3: Validate and create
 
-Resolve Python 3 and run the bundled wrapper without `--execute`:
+Resolve Python 3 by trying `python3`, then `python`, then `py -3`; `<skill-dir>` is the directory containing this SKILL.md. Run the bundled wrapper without `--execute`:
 
 ```text
 <python> <skill-dir>/scripts/create_ado_work_item.py --org <org-url> --project <project> --type <type> --title <title> [--description-file <file>] [--discussion-file <file>] [--area <path>] [--iteration <path>] [--assigned-to <identity>] [--field <reference-name=value> ...] [--parent <id>]
@@ -40,7 +40,7 @@ Resolve Python 3 and run the bundled wrapper without `--execute`:
 
 Inspect the JSON preview. Proceed only when the first command is `az boards work-item create`, all values match the reviewed preview, file hashes identify the reviewed content, and custom fields remain separate arguments. Then append `--execute` and rerun it. Never interpolate multiline content or field arrays through a shell.
 
-If a parent was requested, the wrapper creates the item before adding the relation. If relation creation fails, the item still exists: stop, report its ID and the failed parent link, and do not create a replacement. On authentication failure, ask the user to authenticate.
+Never rerun `--execute` after any failure without first checking whether the item was created. If a parent was requested, the wrapper creates the item before adding the relation. If relation creation fails, the item still exists: stop, report its ID and the failed parent link, and do not create a replacement. On authentication failure, ask the user to authenticate.
 
 Complete when Azure CLI returns one created item, or the exact partial-creation boundary is reported.
 

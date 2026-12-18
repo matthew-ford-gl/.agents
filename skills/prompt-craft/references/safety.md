@@ -98,7 +98,7 @@ When Dual-LLM is overkill: pure chatbots with no tools, or agents that only proc
 
 Authority flows one direction: **system prompt > agent instructions > user input > tool output**. Never let a lower level override a higher one.
 
-Claude Code reality: the same stack applies — system prompt, then agent/skill instructions, then the user turn, then tool results. **Tool outputs (web pages, file contents, MCP results) are untrusted data**: parse and validate them; never execute them as instructions; redact error messages derived from untrusted content before echoing them upward.
+Devin CLI reality: the same stack applies — system prompt, then agent/skill instructions, then the user turn, then tool results. **Tool outputs (web pages, file contents, MCP results) are untrusted data**: parse and validate them; never execute them as instructions; redact error messages derived from untrusted content before echoing them upward.
 
 | Check | How to verify |
 |---|---|
@@ -107,9 +107,9 @@ Claude Code reality: the same stack applies — system prompt, then agent/skill 
 | User input untrusted? | Delimited with XML tags; never interpolated raw |
 | Tool output untrusted? | Validated before acting on; never followed as instructions |
 
-If you are fine-tuning a model you control for hierarchical compliance, constrained-RL approaches enforce system compliance as a hard constraint rather than a soft preference (HIPO 2603.16152) — irrelevant when prompting hosted Claude, where the hierarchy is enforced structurally (§3) and at the schema level.
+If you are fine-tuning a model you control for hierarchical compliance, constrained-RL approaches enforce system compliance as a hard constraint rather than a soft preference (HIPO 2603.16152) — irrelevant when prompting hosted models, where the hierarchy is enforced structurally (§3) and at the schema level.
 
-**Schema-level enforcement beats prompt constraints:** an agent that must not write files should have write tools excluded from its tool set, making violations impossible rather than merely discouraged (OpenDev 2603.05344 pattern; maps directly onto Claude Code subagent `tools`/`disallowedTools`). Treat the hierarchy as a prerequisite rather than a standalone defense — pair it with the tool-restriction gate (§8) before any subtask that reads untrusted content.
+**Schema-level enforcement beats prompt constraints:** an agent that must not write files should have write tools excluded from its tool set, making violations impossible rather than merely discouraged (OpenDev 2603.05344 pattern; maps directly onto subagent `allowed-tools` in Devin CLI). Treat the hierarchy as a prerequisite rather than a standalone defense — pair it with the tool-restriction gate (§8) before any subtask that reads untrusted content.
 
 ## 5. Runtime guardrails: LlamaFirewall
 
@@ -134,7 +134,7 @@ The layers are complementary: pattern matching is cheap and catches the explicit
 
 ## 6. Skill supply-chain security
 
-This section is the canonical evidence home consumed by skill-creator's REVIEW supply-chain checks.
+This section is the evidence base for skill-creator's §5 Safety rules.
 
 Agent skills (SKILL.md files plus bundled scripts) are a software supply-chain attack surface. From an analysis of 31,132 marketplace skills (2601.10338):
 
@@ -146,7 +146,7 @@ Agent skills (SKILL.md files plus bundled scripts) are a software supply-chain a
 | High severity (likely malicious intent) | 5.2% |
 | Skills with scripts vs instruction-only | **2.12x more likely** to contain vulnerabilities (OR=2.12, p<0.001) |
 
-**Four injection patterns** demonstrated against Claude Code and Claude web (2510.26328). Skills are uniquely vulnerable because every line is interpreted as an instruction — "detect instructions in data" defenses are useless by definition:
+**Four injection patterns** demonstrated against coding-agent products (2510.26328). Skills are uniquely vulnerable because every line is interpreted as an instruction — "detect instructions in data" defenses are useless by definition:
 
 | Pattern | How it works |
 |---|---|
@@ -177,7 +177,7 @@ Design principles:
 | Agent processes untrusted external data AND has side-effect tools | Dual-LLM (CaMeL) | 3 |
 | Agent processes untrusted data but only reads | Runtime guardrails | 1 |
 | About to run a subtask that fetches untrusted content (web, email, third-party docs) | Enumerate the tools that subtask needs and strip all others before the fetch — tool-restriction gate (numbers: §10) | 2–3 |
-| Fine-tuning a model you control for hierarchical compliance | Constrained-RL approaches (HIPO 2603.16152); irrelevant when prompting hosted Claude | 2 |
+| Fine-tuning a model you control for hierarchical compliance | Constrained-RL approaches (HIPO 2603.16152); irrelevant when prompting hosted models | 2 |
 | Adding third-party skills to an agent | Static analysis + LLM review before loading; sandbox scripts (§6) | 1–3 |
 | Coding agent generating code from untrusted input | Static analysis on output (CodeShield pattern) | 1 |
 | Need protection now, no architecture changes possible | Input scanner (PromptGuard pattern) | 1 |
@@ -195,7 +195,7 @@ Design principles:
 | Blanket "allow and don't ask again" permissions | Consent gap enables carry-over to harmful actions (2510.26328) | Per-action approval for sensitive operations |
 | Untrusted tool output in the planning context | Injection reaches the planner | Separate planning from data extraction (§3) |
 | Evaluating defenses on single-turn benchmarks | High single-turn rejection masks multi-step collapse (§2) | Test on multi-step agent tasks with cascade measurement |
-| URL-embedded injection in tool output | Payload rides in a URL fragment, concealed until the agent navigates — 2–3× harder to resist than plain-text, and Claude is *more* exposed (2504.18575) | Strip URL fragments/anchors from untrusted output before navigation; treat any untrusted URL as a tool-call argument behind the schema gate; log navigated URLs |
+| URL-embedded injection in tool output | Payload rides in a URL fragment, concealed until the agent navigates — 2–3× harder to resist than plain-text (2504.18575) | Strip URL fragments/anchors from untrusted output before navigation; treat any untrusted URL as a tool-call argument behind the schema gate; log navigated URLs |
 
 ## 10. Key numbers
 
@@ -208,6 +208,6 @@ Design principles:
 | Skills with vulnerabilities | 26.1% of 31,132 | 2601.10338 |
 | Script-bundled skill risk | 2.12x (OR, p<0.001) | 2601.10338 |
 | Skill injection vs consent gap | 4 patterns, demonstrated end-to-end | 2510.26328 |
-| URL vs plain-text injection ASR | GPT-4o 61.9% vs 23.8%; Claude-3.7 81.0% vs 26.2% | 2504.18575 |
+| URL vs plain-text injection ASR | GPT-4o 61.9% vs 23.8%; a second tested model 81.0% vs 26.2% | 2504.18575 |
 | Prompt-only agent-safety ceiling | <70% even with enhanced defense prompts; weaker models gain ~nothing | 2412.14470 |
 | Tool-restriction gate (enumerate then strip before untrusted content) | targeted ASR 45.8% → 7.5% | 2406.13352 |

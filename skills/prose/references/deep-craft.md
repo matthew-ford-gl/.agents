@@ -55,7 +55,7 @@ Default AI progression: setup → complication → resolution → reflection. Ev
 
 QUDsim (2025): LLMs reuse discourse structures far more than humans. GPT-4o is the most formulaic. Varying temperature doesn't help.
 
-Cross-model convergence: GPT-4o, Claude, and Gemini produce documents more structurally similar to each other than to human writing.
+Cross-model convergence: GPT-4o and Gemini produce documents more structurally similar to each other than to human writing.
 
 | Default AI Flow | Human Alternative |
 |-----------------|-------------------|

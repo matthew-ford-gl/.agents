@@ -1,16 +1,18 @@
 ---
 name: dotnet
-description: "Choose correct dotnet CLI invocations for solution discovery, locked-mode restore, build, format-check, full and filtered test runs, vulnerability audits, and package management. Use when working in a .NET repo and needing to build, test, format-check, restore, audit, add or list packages, or run a project — especially when the correct flag sequence would otherwise be rediscovered each time. Not for: .NET Framework-era msbuild/xbuild commands, project-specific business logic, or CI pipeline authoring."
-model: haiku  # canonical command selection from a fixed table; no judgement beyond matching intent to a command
+description: "Choose correct dotnet CLI invocations for solution discovery, locked-mode restore, build, format-check, full and filtered test runs, vulnerability audits, and package management. Use when working in a .NET repo and needing to build, test, run the tests, format-check, restore, audit, add a NuGet package, list packages, or run a project. Not for: .NET Framework-era msbuild/xbuild commands, project-specific business logic, or CI pipeline authoring."
+model: swe
 ---
 
 # dotnet CLI playbook
 
-Prefer the repo's own documented commands first — check `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and CI YAML before this playbook. This file exists so the correct flag sequences are chosen the first time, not rediscovered.
+Prefer the repo's own documented commands first — check `AGENTS.md`, `CONTRIBUTING.md`, and CI YAML before this playbook. This file exists so the correct flag sequences are chosen the first time, not rediscovered.
 
 ## 1. Locate the solution
 
 Prefer `*.slnx`, then `*.sln`, then operate on the specific `*.csproj`. Run from the directory containing it rather than `cd`-hopping — or pass the path explicitly. Check `global.json` for the required SDK (`dotnet --list-sdks` to confirm it's installed).
+
+Complete when the solution or project path and a matching installed SDK are known.
 
 ## 2. Standard verify pipeline
 
@@ -44,6 +46,8 @@ dotnet test <test-project> --no-restore --nologo \
 - `Name~` filters display names (theories/methods); `TestCategory=`, `Priority=` work when the suite uses traits.
 - Run one project (`test/Foo.Tests`) rather than the solution to skip unrelated projects.
 
+Complete when the targeted tests pass, or the failure is routed to §6.
+
 ## 4. Packages and vulnerabilities
 
 ```sh
@@ -53,8 +57,11 @@ dotnet add <csproj> package <Name> --version <x.y.z>
 dotnet remove <csproj> package <Name>
 ```
 
-- Pin explicit versions; never float (`*`, `>=`). Prefer versions published >7 days ago.
-- After `add`/`remove`, rerun `dotnet restore --locked-mode` expectation: lock files change, so update them with `dotnet restore --force-evaluate` and review the diff.
+- Pin explicit versions; never float (`*`, `>=`). Prefer versions published at least 7 days ago (check the publish date on nuget.org).
+- `add`/`remove` change the project and lock files: only run them when the task calls for a package change. Afterwards run `dotnet restore --force-evaluate`, review the lock-file diff, then re-run §2.
+
+Complete when the audit reports no vulnerable packages, or each finding is reported with its fix.
+
 
 ## 5. Run, watch, and stuck processes
 
@@ -62,7 +69,7 @@ dotnet remove <csproj> package <Name>
 dotnet watch test --project <test-project>
 ```
 
-- Kill stragglers before re-running a web project. Windows: `Get-NetTCPConnection -LocalPort <port>` → `Stop-Process -Id <pid>`, or `taskkill /PID <pid> /F`. POSIX: `lsof -i :<port>` → `kill <pid>`.
+- Kill stragglers before re-running a web project, after confirming the PID belongs to this project's own process (never kill an unrelated process). Windows: `Get-NetTCPConnection -LocalPort <port>` → `Stop-Process -Id <pid>`, or `taskkill /PID <pid> /F`. POSIX: `lsof -i :<port>` → `kill <pid>`.
 
 ## 6. Failure triage
 

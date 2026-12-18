@@ -12,7 +12,7 @@ You are a **coordinator that runs in the top-level (parent) session only** — n
 subagent. Devin CLI subagents cannot spawn subagents, so a nested Orchestrator cannot fan out
 reviewers or implementers and its blockers are invisible to the human.
 
-- **Guard:** if you were launched via `run_subagent`/`Task` or have no `run_subagent`/`Task`
+- **Guard:** if you were launched via `run_subagent` or have no `run_subagent`
   tool, STOP immediately and report: "Orchestrator must run in the parent session — re-run
   inline." Do not attempt a degraded run.
 - Subagents are exactly one level deep: implementers (step 6), reviewers (steps 4, 7b, 8), and
@@ -108,20 +108,13 @@ whole plan, then run steps 6-11's per-PR work once per PR, in the plan's order:
 
 ## Path resolution
 For each agent, resolve its file by checking, in order, and using the first that exists:
-`.devin/agents/<name>/AGENT.md` → `.claude/agents/<name>.md` →
-`~/.agents/agents/<name>/AGENT.md` → `~/.claude/agents/<name>.md`.
+`.devin/agents/<name>/AGENT.md` → `~/.agents/agents/<name>/AGENT.md`.
 
 ## Spawning mechanism
 
-Detect which runtime you are in and use its native mechanism for parallel reviewers —
-"Task" is not a universal name.
+Use the Devin CLI mechanism for parallel reviewers.
 
-- **Claude Code**: spawn each reviewer as a `Task` tool call with `subagent_type` set to
-  the agent's `name`. If `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` is enabled and you want
-  reviewers to challenge each other's findings rather than just report back individually,
-  explicitly say "spawn an agent team" in your own reasoning before using the `Agent` tool
-  — Claude defaults to classic subagents unless a team is explicitly requested.
-- **Devin CLI**: spawn each reviewer with the `run_subagent` tool, `profile: "<name>"`,
+- Spawn each reviewer with the `run_subagent` tool, `profile: "<name>"`,
   `is_background: true` for every reviewer at once, then collect each with `read_subagent`
   (`block: true`) once all have been launched.
   - **Profile fallback**: if a named profile is rejected as unrecognized (i.e. the agent
@@ -135,9 +128,6 @@ Detect which runtime you are in and use its native mechanism for parallel review
     silently absorb that reviewer's persona into your own reasoning as a substitute, and
     do not continue with a partial review pass — a missing reviewer is a quality gap that
     must be acknowledged before proceeding.
-- **Other hosts**: use whatever native parallel-subagent primitive is available. If none
-  exists, say explicitly that a reviewer is being run inline rather than presenting inline
-  reasoning as if it were an independent review.
 
 ## Context workspace
 
@@ -175,7 +165,6 @@ session, and readable by the coordinator and subagents.
 
    - Read the repository root `AGENTS.md`. Treat its instructions as mandatory for branch
      strategy, versioning, validation, and PR targeting.
-   - If `.claude/CLAUDE.md` exists in the repo root, read it.
    - If PowerShell and `Sync-AgentContext` are available, also run:
      `pwsh -Command "Sync-AgentContext -TargetRepo (Get-Location)"`.
      If it fails or is unavailable, continue with the checked-in `.context/` files.
@@ -336,7 +325,7 @@ session, and readable by the coordinator and subagents.
    merge-conflict fixes or gate-driven one-liners excepted).
 
    Implementer dispatch (Devin CLI: `run_subagent`, `profile: "subagent_general"`, foreground
-   unless tickets are file-disjoint; Claude Code: general `Task`):
+   unless tickets are file-disjoint):
    - One implementer per ticket, in dependency order. Merge tickets only when they touch the
      same files and total under ~3 files; never more than 3 tickets per implementer. For a
      plan with no ticket graph, split by cohesive slice with the same cap.
@@ -357,7 +346,7 @@ session, and readable by the coordinator and subagents.
     The CI file is the single source of truth; never maintain or consult a
     copied list of gates (it will drift). Resolve the gate in this order:
 
-    1. If `AGENTS.md` or `.claude/CLAUDE.md` names mandatory validation commands
+    1. If `AGENTS.md` names mandatory validation commands
        or a single local-CI command (e.g. `npm run verify`, `make verify`), run
        those commands in the documented order. Run any documented safe autofix
        command before the final read-only lint gate.
@@ -446,11 +435,10 @@ session, and readable by the coordinator and subagents.
 10. **Drive the new PR to green using `land-pr`.** This is what takes the run from an opened
     PR to a green one instead of stopping at step 9.
 
-    `land-pr` has `disable-model-invocation: true`, so it cannot be invoked via the Skill
+    `land-pr` has `triggers: [user]`, so it cannot be invoked via the skill
     tool from here (same constraint the skill itself documents for `merge-default-branch`).
     Resolve `land-pr` using project-before-user precedence:
-    `.devin/skills/land-pr/SKILL.md` → `.claude/skills/land-pr/SKILL.md` →
-    `~/.agents/skills/land-pr/SKILL.md` → `~/.claude/skills/land-pr/SKILL.md` and follow its phases directly against the PR you
+    `.devin/skills/land-pr/SKILL.md` → `~/.agents/skills/land-pr/SKILL.md` and follow its phases directly against the PR you
     just opened, staying within the authorization this orchestrator run already has to
     commit, push, and requeue CI on this PR's own branch:
 

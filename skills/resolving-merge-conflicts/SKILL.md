@@ -2,7 +2,7 @@
 name: resolving-merge-conflicts
 description: "Resolve an in-progress Git merge or rebase conflict hunk by hunk from each side's original intent, then verify the integrated result. Use when Git reports unresolved merge or rebase conflicts, files are 'both modified', unmerged paths exist, or conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) are found in files. Not for: starting a new merge/rebase, or resolving conflicts outside an in-progress Git operation."
 argument-hint: "<optional merge context>"
-model: sonnet  # bounded hunk-by-hunk evidence tracing and verification is procedural judgement, not multi-agent synthesis; sonnet is sufficient
+model: sonnet
 ---
 
 # Resolving Merge Conflicts
@@ -11,7 +11,7 @@ Task context: $ARGUMENTS
 
 ## 1. Establish state
 
-Read the repository root and affected-path `AGENTS.md` files, `.claude/CLAUDE.md` when present, and task-relevant entries from `.context/index.md`. Treat their branch and validation rules as mandatory.
+Read the repository root and affected-path `AGENTS.md` files, and task-relevant entries from `.context/index.md`. Treat their branch and validation rules as mandatory.
 
 Inspect Git status, the merge or rebase state, conflicting paths, relevant history, and repository instructions. Do not begin a new merge or rebase. Do not abort, skip commits, reset, check out over changes, or rewrite history without explicit human approval for that action.
 

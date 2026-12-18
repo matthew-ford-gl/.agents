@@ -2,7 +2,7 @@
 name: verify-fix
 description: "Verifies that a bug fix is complete — confirms the root cause is addressed, checks for partial fixes, and detects regressions introduced by the change. Use when a fix has just been implemented and needs correctness confirmation before a PR. Not for: code-quality review (use code-review)."
 argument-hint: "<ROOT-CAUSE.md path or bug description> [--diff <diff or PR>]"
-model: sonnet  # spawns 3 verification agents requiring strong multi-step reasoning; not a mechanical/low-effort task suited to a lighter model
+model: sonnet
 ---
 You are verifying that a bug fix is complete and correct.
 
@@ -19,7 +19,6 @@ Three agents independently verify different aspects of the fix. Unlike code revi
 Read `$ARGUMENTS`. Load:
 - The repository root `AGENTS.md` and any nearer `AGENTS.md` files for the affected paths.
   Treat repository instructions as mandatory.
-- `.claude/CLAUDE.md` from the repo root, if it exists.
 - `.context/index.md` and any matched standards/playbooks for the bug/fix domain, if present.
 - The ROOT-CAUSE.md if provided (root cause, fix description, verification query)
 - The diff or relevant changed files

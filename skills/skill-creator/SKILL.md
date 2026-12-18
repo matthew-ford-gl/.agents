@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: "Create, revise, evaluate, and improve Devin or Claude Code skills and reusable agent workflows. Use whenever a user asks to make, update, refactor, test, benchmark, troubleshoot, or improve the triggering of a SKILL.md or reusable agent definition. Not for: read-only auditing of an existing skill library without intent to revise (use skill-reviewer)."
+description: "Create, revise, evaluate, and improve Devin CLI skills and reusable agent workflows. Use whenever a user asks to make, update, refactor, test, benchmark, troubleshoot, or improve the triggering of a SKILL.md or reusable agent definition. Not for: read-only auditing of an existing skill library without intent to revise (use skill-reviewer)."
 argument-hint: "<skill creation or improvement task>"
 model: sonnet
 ---
@@ -18,7 +18,7 @@ Before building, confirm the skill is worth the context cost:
 - Can the host already do this well? Run the task once without a skill. No documented failure means do not build — if you did not watch the agent fail without the skill, you do not know whether the skill teaches the right thing.
 - If you cannot write three evals for it, do not build it.
 - Will it be used 5+ times? One-off tasks should be done inline.
-- Always-relevant and small? Put it in the repo's `AGENTS.md` / `CLAUDE.md` / `.context/` passive context instead. Passive inline context beats skill retrieval for content needed on every task.
+- Always-relevant and small? Put it in the repo's `AGENTS.md` / `.context/` passive context instead. Passive inline context beats skill retrieval for content needed on every task.
 - Deterministic, repeated computation? Use a script bundled in the skill, not prose.
 - Guaranteed enforcement on every event? Use a hook or gate, not a skill.
 
@@ -29,10 +29,10 @@ Complete this phase when every question above has an explicit answer and the ans
 | You need | Build | Why |
 |---|---|---|
 | Reusable procedure or domain knowledge the model loads when relevant | **Skill** (default) | Adds supporting files and invocation control. |
-| User-controlled side-effect macro (deploy, release, publish) | Skill with `disable-model-invocation: true` | Prevents the model from invoking it automatically. |
-| Background conventions the model applies, user never invokes | Skill with `user-invocable: false` | Reference-content archetype. |
+| User-controlled side-effect macro (deploy, release, publish) | Skill with `triggers: [user]` | Prevents the model from invoking it automatically. |
+| Background conventions the model applies, user never invokes | Skill with `triggers: [model]` | Reference-content archetype. |
 | Work that floods the main context (logs, search results, bulk reads) | **Subagent** | Isolation: explore in a separate window, return a distilled summary. |
-| Always-relevant, small project facts | **AGENTS.md / CLAUDE.md** | Passive context is consistently available. |
+| Always-relevant, small project facts | **AGENTS.md** | Passive context is consistently available. |
 | Both reusable instructions and isolation | Skill + fork/subagent dispatch | Use a brief, actionable prompt only. |
 
 Complete this phase when one row of the table is selected and matches the capability, invocation, and isolation needs captured so far.
@@ -45,7 +45,7 @@ Before writing:
 
 - Invoke any available instruction-writing or host-specific skill-authoring guidance.
 - Inspect nearby skills and project rules for frontmatter, naming, path, and tool conventions.
-- Put new repository skills under `skills/<skill-name>/` unless repository conventions specify another root.
+- Put new skills under `.devin/skills/<skill-name>/` (project) or `~/.agents/skills/<skill-name>/` (user, and this repo's `skills/`) unless repository conventions specify another root.
 - Preserve an existing skill's location unless the user asks to migrate it.
 - Treat repository configuration, schemas, command help, and existing scripts as live sources of truth.
 
@@ -65,7 +65,7 @@ Extract answers already present in the conversation before asking questions. Est
 
 Recommend evaluation for deterministic outputs, transformations, code generation, or fixed workflows. For subjective work, prefer focused human review unless the user wants benchmarks. Ask only for unresolved information that changes the design.
 
-Collect three or more natural trigger phrases the user would say to invoke this skill. These inform the `description` and `when_to_use` fields.
+Collect three or more natural trigger phrases the user would say to invoke this skill. These inform the `description` field.
 
 Complete this phase when the skill can be drafted without guessing hidden intent.
 
@@ -100,10 +100,14 @@ Write imperative instructions in execution order. For each phase:
 
 Frontmatter rules:
 
-- `name`: lowercase kebab-case, matching the directory name. ≤64 characters; no leading/trailing/consecutive hyphens; no "anthropic" or "claude" unless the platform allows it.
-- `description`: third person, verb-first capabilities. Use when [triggers/contexts]. Not for: [near-miss exclusions]. Keep it under 1,024 characters; combined with `when_to_use` (if present) under 1,536 characters.
+- `name`: lowercase kebab-case, matching the directory name. ≤64 characters; no leading/trailing/consecutive hyphens; no reserved vendor names unless the platform allows it.
+- `description`: third person, verb-first capabilities. Use when [triggers/contexts]. Not for: [near-miss exclusions]. Keep it under 1,024 characters.
 - `argument-hint`: concise expected invocation input.
-- `model` or `compatibility`: include only when runtime requirements justify it.
+- `model`: `opus`, `sonnet`, or `swe`; include only when runtime requirements justify it.
+- `allowed-tools`: tools auto-approved while the skill runs inline (it does not restrict availability). `permissions` (`allow`/`deny`/`ask`) can add scope; use `deny` to hard-block a tool.
+- `triggers`: `[user, model]` by default; `[user]` stops the agent invoking it, `[model]` hides it from slash commands.
+- `subagent: true` or `agent: <profile>`: run the skill as a subagent (experimental); `allowed-tools` is then ignored, so use a custom profile to restrict tools.
+- Devin CLI ignores other fields (for example `when_to_use`, `disable-model-invocation`, `user-invocable`).
 
 Description quick formula:
 
@@ -135,7 +139,7 @@ Complete this phase when an agent can follow the draft without inferring missing
 
 ## 6. Evaluate
 
-Adapt evaluation depth to the task and user preference. Load `references/evaluate.md` for the step-by-step procedure: its "Baseline-first approach" section for rigorous gap-driven validation, "Lightweight review" for small or subjective skills, or "Comparative evaluation" for objectively testable or consequential skills.
+Adapt evaluation depth to the task and user preference. Load `references/evaluate.md` for the step-by-step procedure: its "Baseline-first approach" section for rigorous gap-driven validation, "Lightweight review" for small or subjective skills, or "Comparative evaluation" for objectively testable or consequential skills. Default to Baseline-first; use Comparative when the skill is consequential or objectively testable.
 
 If the host provides skill-evaluation tools (e.g., `skill-eval:validate_skill`, `test_triggers`, `run_eval`), use them for validation, trigger testing, and grading. On hosts without those tools, perform the equivalent checks manually:
 
@@ -180,7 +184,6 @@ Report the exact files created or changed, evaluation performed, results, and an
 
 | Counterpart | Hand-off |
 |---|---|
-| `prompt-craft` (or `prompt`) | Use for wording the prompt body of an agent definition or skill; this skill owns structure, frontmatter, and evals. |
-| `subagent-dispatch` (or `agent`) | Use when dispatching analyzer or behavioral-test subagents during evaluation. |
-| `clarify` | Use when intake is ambiguous before designing the skill. |
-| `prose` (or `write`) | Use for polishing human-facing documentation generated by or about the skill. |
+| `prompt-craft` | Use for wording the prompt body of an agent definition or skill; this skill owns structure, frontmatter, and evals. |
+| `subagent-dispatch` | Use when dispatching analyzer or behavioral-test subagents during evaluation. |
+| `prose` | Use for polishing human-facing documentation generated by or about the skill. |

@@ -2,7 +2,7 @@
 name: retrospective
 description: Post-task retrospective that extracts reusable learnings from what just happened and routes them to the right knowledge files. Distinct from /learn (which is manual) — retrospective actively reconstructs the session from artifacts and proposes specific file updates.
 argument-hint: "[task name, PR URL, or bug ID]"
-model: haiku
+model: swe
 ---
 You are running a post-task retrospective to capture reusable knowledge before context is lost.
 
@@ -21,8 +21,7 @@ Run this after completing a significant task, fixing a non-trivial bug, or finis
 Before reconstructing the session, load the project-specific context:
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the paths involved.
    Treat repository instructions as mandatory.
-2. If `.claude/CLAUDE.md` exists in the repo root, read it.
-3. If `.context/index.md` exists, scan it for keywords matching the work's domain and load
+2. If `.context/index.md` exists, scan it for keywords matching the work's domain and load
    every matched standard, playbook, and convention file into your context.
 
 ## Step 1: Reconstruct What Happened
@@ -83,8 +82,8 @@ Apply the routing taxonomy from `/learn` — route to the most specific applicab
 | `INCIDENT` | `bugs/{id}/learnings.md` | Came from a specific bug investigation |
 | `FEATURE` | `docs/features/{feature}/notes.md` | About a feature's behaviour or edge cases |
 | `SERVICE` | `docs/services/{service}/notes.md` | About a specific component's behaviour |
-| `PROJECT` | `CLAUDE.md` (project-level) | Pipeline, conventions, or setup that applies within this repo |
-| `GLOBAL` | `~/.claude/CLAUDE.md` | Tool patterns or approaches that apply across all projects |
+| `PROJECT` | `AGENTS.md` (project-level) | Pipeline, conventions, or setup that applies within this repo |
+| `GLOBAL` | `~/.agents/AGENTS.md` | Tool patterns or approaches that apply across all projects |
 
 Before proposing any write:
 - Check if the learning is already documented (grep the target file)
@@ -102,12 +101,12 @@ Present each proposed update before writing:
         not the parsed JSON — parsing first causes signature mismatch"
   Evidence: commit abc1234, test failure in PaymentWebhookTest
 
-[PROJECT → CLAUDE.md]
+[PROJECT → AGENTS.md]
   Add: "Run docker-compose down -v before re-running integration tests —
         leftover volumes cause false test failures"
   Evidence: wasted ~45 mins on this during the session
 
-[GLOBAL → ~/.claude/CLAUDE.md]
+[GLOBAL → ~/.agents/AGENTS.md]
   Skip — nothing learned today applies across all projects
 ```
 

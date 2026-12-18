@@ -14,7 +14,7 @@ Documents live in the repo under `docs/qa/` (create if absent): `strategy.md`, `
 
 ## 1. Orient
 
-1. Read `AGENTS.md`, `CLAUDE.md`, `.context/index.md` (whichever exist), then `docs/qa/*` and any bot or process doc naming a QA owner.
+1. Read `AGENTS.md`, `.context/index.md` (whichever exist), then `docs/qa/*` and any bot or process doc naming a QA owner.
 2. Detect the pipeline system and remote (`git remote get-url origin`): Azure DevOps (`az pipelines`, `az repos`) or GitHub (`gh`). Check the CLI is authenticated before planning any data collection; if auth fails, record the metric as `Not measurable: <reason>` rather than guessing.
 3. Follow `bot-pr-lifecycle` sections 1 and 2 (gate the run, isolated worktree); use the branch prefix `qa`.
 4. If `docs/qa/` is missing from the default branch but the user says it exists elsewhere (another repo or branch), ask for the source and copy it with `git show <ref>:<path>`; do not rewrite from memory.

@@ -1,8 +1,9 @@
 ---
 name: bot-pr-lifecycle
-description: "Defines the shared operating rules for autonomous maintenance-bot skills: isolated worktree, one active PR at a time, fresh small worker sessions, tracking each PR to green, bounded rework, and when a PR may be called ready. Loaded by qa-engineer, dependency-updater, dead-code-remover, performance-fixer, telemetry-auditor, docs-drift-fixer, and security-fixer rather than invoked directly. Use when a skill says to follow bot-pr-lifecycle, or when running any recurring or batch-style repo maintenance that ends in pull requests. Not for: one-off feature delivery (use ship), reviewing someone else's PR (use review-pr), or replying to review threads alone (use ado-pr-actions)."
+description: "Apply the shared operating rules for autonomous maintenance bots that open PRs: isolated worktree, one active PR at a time, fresh small worker sessions, tracking each PR to green, bounded rework, and when a PR may be called ready. Loaded by bot skills rather than invoked directly. Use when a skill says to follow bot-pr-lifecycle, or when running any recurring or batch-style repo maintenance that ends in pull requests. Not for: one-off feature delivery (use ship), reviewing someone else's PR (use review-pr), or replying to review threads alone (use ado-pr-actions)."
 argument-hint: "[PR id or url to track] (empty = rules only)"
-user-invocable: false
+triggers:
+  - model
 ---
 
 # Bot PR lifecycle
@@ -13,7 +14,7 @@ Shared rules for maintenance skills that open PRs. The calling skill decides wha
 
 ## 1. Gate the run
 
-1. Read `AGENTS.md`, `CLAUDE.md`, and any bot or process doc (for example `docs/bots/README.md`) for conventions, schedules, and pause state.
+1. Read `AGENTS.md`, and any bot or process doc (for example `docs/bots/README.md`) for conventions, schedules, and pause state.
 2. A run is on-demand when the user invoked the calling skill in this conversation; proceed. A scheduled or recurring run stops with a one-line note if the repo documents recurring bot work as paused.
 3. Use the branch prefix the calling skill declares (default `bot/<calling-skill>`). List open PRs under it. If one is active from an earlier run, continue it instead of opening another. Within one run, open a second PR in parallel only when its components and the PR build policies' path filters do not overlap the first; otherwise queue it. A calling skill may tighten this to strictly one open PR, or state that it plans several PRs per run (and how it sequences or stacks them); its rule wins over this default.
 
@@ -31,13 +32,13 @@ Complete when the worktree is clean, tracks nothing, and the baseline is recorde
 
 1. Commit with the repo's convention and plain-push the branch (`git push -u origin <branch>`); never force-push.
 2. Open the PR: Azure DevOps via `create-ado-pr`, GitHub via `gh pr create`. The description states what changed, why, evidence, checks run, pre-existing failures, and what is deliberately out of scope.
-3. Enable auto-complete only when the calling skill explicitly allows it. Azure DevOps: `az repos pr update --id <id> --auto-complete true --squash true --delete-source-branch true`; GitHub: `gh pr merge --auto --squash --delete-branch`. Query the target branch's policies first and warn if none gate the merge.
+3. Enable auto-complete only when the calling skill explicitly allows it; if that is unclear, leave it off. Azure DevOps: `az repos pr update --id <id> --auto-complete true --squash true --delete-source-branch true`; GitHub: `gh pr merge --auto --squash --delete-branch`. Query the target branch's policies first and warn if none gate the merge.
 
 Complete when the PR URL is recorded and auto-complete matches what the calling skill allows.
 
 ## 4. Track to green
 
-Poll every 5 minutes for at most 12 rounds per PR, then report its state as pending and stop. Each round, check:
+Poll every 5 minutes (wait with a shell `sleep 300` or the host's scheduling tool) for at most 12 rounds per PR, then report its state as pending and stop. Each round, check:
 
 - **Builds and policies:** `az repos pr policy list --id <id>` and `az pipelines runs list` (Azure DevOps), or `gh pr checks <n>` (GitHub). Read the failing log, fix the cause in the PR's scope, and push.
 - **Conflicts:** use `merge-default-branch` to merge the default branch in; use `resolving-merge-conflicts` for conflicts.

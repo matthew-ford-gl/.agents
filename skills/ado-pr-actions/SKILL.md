@@ -1,8 +1,8 @@
 ---
 name: ado-pr-actions
-description: "Reads and acts on Azure DevOps pull request review threads and comments — list threads, show a thread, post a top-level comment, reply to a thread, and resolve, reopen, close, or won't-fix a thread — by using Azure CLI safely. Use when asked to reply to PR comments, resolve or reopen review threads, list outstanding PR feedback, or post a comment on an Azure DevOps PR. Not for: creating a PR (use create-ado-pr), editing PR metadata (use update-ado-pr), reviewing a PR (use review-pr), or GitHub PRs."
+description: "List, show, comment on, reply to, and resolve, reopen, close, or won't-fix Azure DevOps pull request review threads through Azure CLI. Use when asked to reply to PR comments, resolve or reopen review threads, list outstanding PR feedback, or post a comment on an Azure DevOps PR. Not for: creating a PR (use create-ado-pr), editing PR metadata (use update-ado-pr), reviewing a PR (use review-pr), or GitHub PRs."
 argument-hint: "<action> <ADO PR URL> [thread id / comment]"
-model: haiku  # mechanical `az devops invoke` calls with fixed shapes; no synthesis or judgement beyond mapping intent to an action
+model: swe
 ---
 
 # Azure DevOps PR Actions
@@ -19,7 +19,7 @@ The fastest path is the full PR URL:
 https://dev.azure.com/{org}/{project}/_git/{repository}/pullrequest/{id}
 ```
 
-Pass it as `--pr-url` and the script derives org, project, repository, and PR ID. Otherwise supply `--org`, `--project`, `--repository` (name or GUID), and `--pr` individually. Resolve Python 3 as `python3`, `python`, or `py -3`.
+Pass it as `--pr-url` and the script derives org, project, repository, and PR ID. Otherwise supply `--org`, `--project`, `--repository` (name or GUID), and `--pr` individually. Resolve Python 3 by trying `python3`, then `python`, then `py -3`. `<skill-dir>` below is the directory containing this SKILL.md.
 
 If the repository must be a GUID, resolve it once with:
 
@@ -56,7 +56,7 @@ Write content goes in a temporary UTF-8 file passed via `--content-file` — nev
 | `close` | `--thread-id <id>` | Close thread without resolution |
 | `wontfix` | `--thread-id <id>` | Mark thread won't-fix |
 
-Run without `--execute` first. Inspect the JSON preview: the `command` array's first elements must be `az devops invoke` and the route parameters must match the intended PR and thread. Then rerun with `--execute` appended.
+Run without `--execute` first. Inspect the JSON preview: for `comment` and `reply` its `content` field must show the exact text to be posted, the `command` array's first elements must be `az devops invoke` and the route parameters must match the intended PR and thread. Then rerun with `--execute` appended.
 
 ```text
 <python> <skill-dir>/scripts/ado_pr_actions.py reply --pr-url <url> --thread-id <id> --content-file <file>
@@ -67,4 +67,4 @@ Resolve threads only when the underlying feedback is actually addressed — cite
 
 ## Phase 4: Verify and report
 
-After a write, confirm from the response that the comment landed or the thread status changed. On authentication failure, stop and ask the user to authenticate. Report thread IDs acted on and the resulting status.
+After a write, confirm from the response that the comment landed or the thread status changed. On authentication failure, stop and ask the user to authenticate. Report thread IDs acted on and the resulting status. Complete when the response confirms the comment landed or the thread status changed.

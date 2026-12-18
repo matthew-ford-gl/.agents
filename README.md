@@ -1,10 +1,9 @@
 # AI Agent & Skill Library
 
-A central repository of reusable agent definitions, command skills, and lifecycle hooks for Claude Code and Devin CLI. This repo is the canonical source. Devin reads `.agents/` directly; the install scripts render Claude-specific definitions, link Devin definitions where needed, and link shared hooks into the directories where each CLI expects them.
+A central repository of reusable agent definitions, command skills, and lifecycle hooks for Devin CLI. This repo is the canonical source. Devin reads `~/.agents/` directly (`agents/` and `skills/`), so no rendering or linking is needed.
 
-- `install-windows.ps1` / `install-mac.sh` / `install-wsl.sh` — renders Claude agents and skills with compatible models, creates Devin and hook symlinks where needed, and removes stale Devin copies. Skips any component whose source does not exist.
-  The scripts also run `npx skills add microsoft/azure-skills -s '*'` (requires Node.js) to install every skill from that repo into `skills/`, and write a self-ignored `skills/.gitignore` listing them (read from `.skill-lock.json`) so they stay untracked.
-- `uninstall-windows.ps1` / `uninstall-mac.sh` / `uninstall-wsl.sh` — removes the artifacts created by the install script.
+- `install-windows.ps1` / `install-mac.sh` / `install-wsl.sh` — install skill dependencies, run `npx skills add microsoft/azure-skills -s '*'` (requires Node.js) to install every skill from that repo into `skills/`, write a self-ignored `skills/.gitignore` listing them (read from `.skill-lock.json`) so they stay untracked, and remove stale Devin copies of this repo's agents and skills that would shadow them.
+- `uninstall-windows.ps1` / `uninstall-mac.sh` / `uninstall-wsl.sh` — removes any Devin copies of this repo's agents and skills.
 
 ---
 
@@ -12,33 +11,33 @@ A central repository of reusable agent definitions, command skills, and lifecycl
 
 Agents are discussion personas and reviewers that can be invoked by the orchestrator or by the `/ship`, `/plan-task`, `/architecture-audit`, `/iterate`, and `/ui-review` skills.
 
-| Agent | Stage | Role | Devin / Claude model | Tools |
+| Agent | Stage | Role | Model | Tools |
 |-------|-------|------|----------------------|-------|
-| `orchestrator` | Workflow | Main execution workflow: plan, review, implement, test, and raise a PR. | sonnet / sonnet | unrestricted |
-| `iterative-orchestrator` | Workflow | Autonomous per-route UI fix loop: capture, analyse, fix, re-verify, and raise a single PR. | opus / opus | unrestricted |
-| `director` | Discussion | Binding decision maker. Synthesises all debate positions into `DECISION.md` with `PROCEED` / `PROCEED WITH MODIFICATIONS` / `DEFER` / `REJECT`. | sonnet / sonnet | read-only |
-| `senior-engineer` | Plan | Validates implementation plans against engineering standards (architecture, code quality, API design, performance, resilience, observability, testing). | sonnet / sonnet | read-only |
-| `qa-gatekeeper` | Plan & Diff | Dual-mode QA reviewer: plan mode checks testability, implementation mode checks committed tests against the test strategy. | sonnet / sonnet | read-only |
-| `security-analyst` | Plan & Diff | Two-pass threat model (STRIDE) and standards compliance covering OWASP, GDPR, PCI-DSS, business logic, abuse, and supply chain. | sonnet / sonnet | read-only + web_search |
-| `guardian` | Discussion | Principal Engineer production-safety persona. Holds the Safety Veto for data loss, security breach, and payment corruption. | swe / haiku | read-only |
-| `pragmatist` | Discussion | Complexity challenger and MVP champion. Pushes for the minimum shippable slice and probability-grounded risk estimates. | swe / haiku | read-only |
-| `craftsman` | Discussion | Code-quality and test-first champion. Owns the Test-First Strategy table and enforces SOLID. | sonnet / sonnet | read-only |
-| `architect` | Discussion | Principal Architect. Reviews service boundaries, data ownership, coupling, abstraction correctness, and evolution risk. | sonnet / sonnet | read-only |
-| `user-advocate` | Discussion | End-user perspective. Traces user journeys, edge cases, and accidental complexity in the UX. | swe / haiku | read-only |
-| `historian` | Discussion | Institutional memory guardian. Cross-references plans against git history, past incidents, and documented patterns. | sonnet / sonnet | read-only + exec |
-| `code-reviewer` | Diff | Reviews the concrete diff against the approved plan for bugs, plan-drift, and standard violations. | sonnet / sonnet | read-only |
-| `backwards-compatibility-reviewer` | Diff | Checks upgrade and mixed-version safety across public APIs, schemas, persisted data, configuration, CLI contracts, events, integrations, deployment ordering, and rollback. | sonnet / sonnet | read-only |
-| `accessibility-reviewer` | Plan & Diff | Conditional reviewer for UI changes. Checks WCAG 2.2 Level AA, keyboard operability, ARIA, and touch targets. | swe / haiku | read-only |
-| `dependency-reviewer` | Plan & Diff | Conditional reviewer for package changes. Checks supply chain, maintenance, license, necessity, transitive deps, and CVEs. | sonnet / sonnet | read-only + web_search |
-| `migration-reviewer` | Plan & Diff | Conditional reviewer for schema and data migrations. Checks zero-downtime compatibility, sequencing, rollback, and scale. | swe / haiku | read-only |
-| `observability-reviewer` | Diff | Verifies new code paths have structured logging, metrics, tracing, and production-debuggable signals. | swe / haiku | read-only |
-| `performance-reviewer` | Diff | Checks for N+1 queries, algorithmic complexity, missing indexes, unbounded fetches, caching gaps, and memory leaks. | sonnet / sonnet | read-only |
-| `requirements-compliance` | Diff | Checks whether a code diff faithfully and completely implements the originating issue, spec, or acceptance criteria. Finds requirement gaps, bad assumptions, incomplete implementation, and scope creep. | swe / haiku | read-only |
-| `quality-auditor` | Utility | Standalone SOLID/naming/complexity/clean-code auditor. Invoked once per file chunk in parallel by `/quality-audit`; each pass covers every dimension for its own chunk only. | sonnet / sonnet | read-only |
-| `repo-investigator` | Investigation | Tests one bounded repository claim, traces production reachability, and returns an evidence-backed verdict with explicit uncertainty. | sonnet / sonnet | read-only + exec |
-| `docs-updater` | Utility | Keeps `/docs` folder files in sync with current code, API contracts, and CLI flags. | swe / haiku | read/edit/write/exec |
-| `domain-modeller` | Modelling | Actively sharpens domain language, rules, boundaries, and lifecycles through edge-case scenarios, then records crystallised glossary entries and decisions. | sonnet / sonnet | read/edit/write |
-| `pr-fixer` | Utility | Dispatched by `land-pr` to implement fixes for review-thread feedback and CI failures. Never commits or pushes — `land-pr` gates its output through `code-reviewer` and the local validation gate first. | sonnet / sonnet | read/edit/write/exec |
+| `orchestrator` | Workflow | Main execution workflow: plan, review, implement, test, and raise a PR. | sonnet | unrestricted |
+| `iterative-orchestrator` | Workflow | Autonomous per-route UI fix loop: capture, analyse, fix, re-verify, and raise a single PR. | opus | unrestricted |
+| `director` | Discussion | Binding decision maker. Synthesises all debate positions into `DECISION.md` with `PROCEED` / `PROCEED WITH MODIFICATIONS` / `DEFER` / `REJECT`. | sonnet | read-only |
+| `senior-engineer` | Plan | Validates implementation plans against engineering standards (architecture, code quality, API design, performance, resilience, observability, testing). | sonnet | read-only |
+| `qa-gatekeeper` | Plan & Diff | Dual-mode QA reviewer: plan mode checks testability, implementation mode checks committed tests against the test strategy. | sonnet | read-only |
+| `security-analyst` | Plan & Diff | Two-pass threat model (STRIDE) and standards compliance covering OWASP, GDPR, PCI-DSS, business logic, abuse, and supply chain. | sonnet | read-only + web_search |
+| `guardian` | Discussion | Principal Engineer production-safety persona. Holds the Safety Veto for data loss, security breach, and payment corruption. | swe | read-only |
+| `pragmatist` | Discussion | Complexity challenger and MVP champion. Pushes for the minimum shippable slice and probability-grounded risk estimates. | swe | read-only |
+| `craftsman` | Discussion | Code-quality and test-first champion. Owns the Test-First Strategy table and enforces SOLID. | sonnet | read-only |
+| `architect` | Discussion | Principal Architect. Reviews service boundaries, data ownership, coupling, abstraction correctness, and evolution risk. | sonnet | read-only |
+| `user-advocate` | Discussion | End-user perspective. Traces user journeys, edge cases, and accidental complexity in the UX. | swe | read-only |
+| `historian` | Discussion | Institutional memory guardian. Cross-references plans against git history, past incidents, and documented patterns. | sonnet | read-only + exec |
+| `code-reviewer` | Diff | Reviews the concrete diff against the approved plan for bugs, plan-drift, and standard violations. | sonnet | read-only |
+| `backwards-compatibility-reviewer` | Diff | Checks upgrade and mixed-version safety across public APIs, schemas, persisted data, configuration, CLI contracts, events, integrations, deployment ordering, and rollback. | sonnet | read-only |
+| `accessibility-reviewer` | Plan & Diff | Conditional reviewer for UI changes. Checks WCAG 2.2 Level AA, keyboard operability, ARIA, and touch targets. | swe | read-only |
+| `dependency-reviewer` | Plan & Diff | Conditional reviewer for package changes. Checks supply chain, maintenance, license, necessity, transitive deps, and CVEs. | sonnet | read-only + web_search |
+| `migration-reviewer` | Plan & Diff | Conditional reviewer for schema and data migrations. Checks zero-downtime compatibility, sequencing, rollback, and scale. | swe | read-only |
+| `observability-reviewer` | Diff | Verifies new code paths have structured logging, metrics, tracing, and production-debuggable signals. | swe | read-only |
+| `performance-reviewer` | Diff | Checks for N+1 queries, algorithmic complexity, missing indexes, unbounded fetches, caching gaps, and memory leaks. | sonnet | read-only |
+| `requirements-compliance` | Diff | Checks whether a code diff faithfully and completely implements the originating issue, spec, or acceptance criteria. Finds requirement gaps, bad assumptions, incomplete implementation, and scope creep. | swe | read-only |
+| `quality-auditor` | Utility | Standalone SOLID/naming/complexity/clean-code auditor. Invoked once per file chunk in parallel by `/quality-audit`; each pass covers every dimension for its own chunk only. | sonnet | read-only |
+| `repo-investigator` | Investigation | Tests one bounded repository claim, traces production reachability, and returns an evidence-backed verdict with explicit uncertainty. | sonnet | read-only + exec |
+| `docs-updater` | Utility | Keeps `/docs` folder files in sync with current code, API contracts, and CLI flags. | swe | read/edit/write/exec |
+| `domain-modeller` | Modelling | Actively sharpens domain language, rules, boundaries, and lifecycles through edge-case scenarios, then records crystallised glossary entries and decisions. | sonnet | read/edit/write |
+| `pr-fixer` | Utility | Dispatched by `land-pr` to implement fixes for review-thread feedback and CI failures. Never commits or pushes — `land-pr` gates its output through `code-reviewer` and the local validation gate first. | sonnet | read/edit/write/exec |
 
 ### Tool Access
 
@@ -78,10 +77,10 @@ Skills are reusable workflows and guidance modules. Some are user-invoked top-le
 | `/review-plans` | `<plan file>` | Adversarial review. Two agents independently attack the plan for fatal flaws and feasibility gaps against the actual codebase. |
 | `/investigate-repo` | `<question \| markdown \| path-to-markdown>` | Read-only investigation of a repository question or every finding in a Markdown audit, including evidence-backed production-reachability and dead-code checks. |
 | `/iterate` | `[route or all]` | Iterative UI fix loop. Routes through specialist agents, captures, analyses, fixes, and re-verifies one route at a time, raising a single PR. |
-| `/ui-review` | `[route or all]` | Screenshot-driven UX review. Configured via `.claude/ui-review.json`; captures, analyses, fixes, and re-verifies each route. |
+| `/ui-review` | `[route or all]` | Screenshot-driven UX review. Configured via `.devin/ui-review.json`; captures, analyses, fixes, and re-verifies each route. |
 | `/quality-audit` | `[path \| glob \| diff \| (empty)] [output file]` | Parallel code-quality audit that writes a complete, coverage-accounted phased remediation plan ready for direct use by `phased-plan-executor`. |
 | `/security-audit` | `[target] [guidance \| full \| quick \| standard \| deep]` | Source-first security audit (vendored from Cloudflare, MIT). Guidance mode by default; the full six-phase audit — coverage ledger, hunter waves, independent verification, `REPORT.md`/`findings.json` — runs only on explicit audit/pen-test requests. See `skills/security-audit/UPSTREAM.md` for provenance and local edits. |
-| `/retrospective` | `[task name / PR / bug]` | Post-task knowledge extraction. Reconstructs the session, routes reusable learnings to `bugs/`, `docs/`, `CLAUDE.md`, or `~/.claude/CLAUDE.md`, and proposes process improvements. |
+| `/retrospective` | `[task name / PR / bug]` | Post-task knowledge extraction. Reconstructs the session, routes reusable learnings to `bugs/`, `docs/`, `AGENTS.md`, or `~/.agents/AGENTS.md`, and proposes process improvements. |
 | `/adr-drafter` | `<decision description>` | Draft an Architecture Decision Record following the repo's own ADR conventions or a sensible default house style. |
 | `/test-failure-triager` | `<test output or description>` | Classify failing tests as production bug, test bug, or flake, with a recommended next step. Works across any test framework. |
 | `/tdd` | `<feature or fix slice>` | Execute test-driven development through agreed public seams, one red-green-refactor vertical slice at a time. Model-invoked automatically during feature and bug implementation. |
@@ -94,10 +93,10 @@ Skills are reusable workflows and guidance modules. Some are user-invoked top-le
 | `web-performance` | Model-invoked | Measures and improves browser loading and interaction performance using Core Web Vitals, critical-path diagnosis, asset delivery, and comparable before/after evidence. |
 | `/merge-default-branch` | `[optional remote or default-branch override]` | Merges the remote default branch into the current feature branch, delegates conflicts to `resolving-merge-conflicts`, validates the integration, and pushes. User-invoked only. |
 | `/phased-plan-executor` | `<plan file path> <phase number>` | Executes one phase of an executor-ready phased plan, including direct `quality-audit` output, by dispatching one worktree-isolated subagent per workstream, reconciling conflicts, then stopping for human approval before any merge or PR. |
-| `/skill-creator` | `<skill creation or improvement task>` | Creates, revises, evaluates, and improves Claude Code/Devin CLI skills and reusable agent definitions through a draft/test/refine loop. |
+| `/skill-creator` | `<skill creation or improvement task>` | Creates, revises, evaluates, and improves Devin CLI skills and reusable agent definitions through a draft/test/refine loop. |
 | `/skill-reviewer` | `[skill-name \| path] (empty = whole skills/ library)` | Audits one skill or the whole skills library against skill-creator's own frontmatter, body, and validation rules; reports graded findings and fixes them on request. |
 | `subagent-dispatch` | Model-invoked (before any `Agent` call) | Guides whether and how to dispatch subagents: delegate-vs-inline, the delegation contract, model/effort selection, fan-out sizing, fork vs fresh subagent, and verifier dispatch. |
-| `prompt-craft` | `[prompt text \| file path \| review <target>]` | Designs and adversarially reviews prompts, system prompts, and agent/skill dispatch briefs — Claude model behaviour, few-shot design, context engineering, prompt security, and non-Claude porting. |
+| `prompt-craft` | `[prompt text \| file path \| review <target>]` | Designs and adversarially reviews prompts, system prompts, and agent/skill dispatch briefs — few-shot design, context engineering, prompt security, and optimization. |
 | `prose` | Model-invoked (writing/editing prose for humans) | Drafts, edits, and reviews human-facing prose to remove AI writing tells — structural rhythm, reader-job routing, surface kill-list, and optional voice profiles. |
 | `/browser-control` | `<browser automation task>` | Drives a live Chromium/Chrome browser via Playwright — navigate, interact, screenshot, export PDF, extract accessibility trees, record HAR, run scenarios. |
 | `/screenshot` | `[desktop \| active window \| window name]` | Captures and summarizes screenshots from the local desktop, active window, or a named window. |
@@ -106,7 +105,7 @@ Skills are reusable workflows and guidance modules. Some are user-invoked top-le
 
 ## Hooks
 
-Hooks are shell scripts that run automatically at specific points in the Devin CLI / Claude Code lifecycle. The canonical definition lives in `hooks/hooks.json` and the scripts in `hooks/scripts/`. The install scripts symlink `hooks.json` to `~/.claude/settings.local.json`, where both Devin CLI and Claude Code pick it up automatically.
+Hooks are shell scripts that run automatically at specific points in the Devin CLI lifecycle. The canonical definition lives in `hooks/hooks.json` and the scripts in `hooks/scripts/`. Devin CLI reads user hooks from the `hooks` key of `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` on Windows); merge `hooks/hooks.json` there.
 
 | Hook | Events | What it does |
 |------|--------|--------------|
@@ -273,14 +272,12 @@ When a new skill needs cross-session files:
 
 This repo is intended to be cloned into your user profile as `~/.agents` (e.g. `C:\Users\<you>\.agents`). The install scripts derive all tool paths from the parent of this `.agents` directory, so cloning it anywhere else (e.g. alongside your other projects in `~/Documents/GitHub/agents-and-skills-library`) changes what running the scripts with no arguments does — the "parent directory" becomes wherever the repo actually lives, not your home directory. If you didn't clone it to `~/.agents`, either move/re-clone it there first, or always pass an explicit target directory (see step 1).
 
-1. Run the install script for your platform to make the agents, skills, and hooks available to Claude Code. Devin already reads `.agents/` directly — but only because this repo's own `agents/`/`skills/` folders match the layout Devin CLI expects at `~/.agents/{agents,skills}`, which is only true when the repo is cloned exactly at `~/.agents`.
+1. Run the install script for your platform. Devin CLI reads `~/.agents/{agents,skills}` directly — which is only true when the repo is cloned exactly at `~/.agents`. The scripts install skill dependencies, install the Azure skills, and remove stale Devin copies; they do not render or link anything.
 
    **Windows:**
    ```powershell
    ./install-windows.ps1
    ```
-
-   `install-windows.ps1` auto-detects which tools to install for: it only touches `.claude` and/or `AppData\Roaming\devin` if that directory already exists under your user profile.
 
    **Mac / Linux:**
    ```bash
@@ -292,18 +289,8 @@ This repo is intended to be cloned into your user profile as `~/.agents` (e.g. `
    ./install-wsl.sh
    ```
 
-   `install-wsl.sh` defaults the install target to your WSL home directory (`~`) so the repo can live on a Windows-mounted drive (e.g. `/mnt/c/Users/<you>/.agents`) while the Claude/Devin configuration is installed into the WSL filesystem. It supports the same `--devin` and `--claude` flags as `install-mac.sh`.
-
-   `install-mac.sh` does **not** auto-detect existing tool directories — it defaults to `--claude` only. Pass `--devin` explicitly to also install Devin symlinks, even if `.devin` already exists:
-   ```bash
-   ./install-mac.sh --devin      # install Devin agent/skill symlinks only
-   ./install-mac.sh --claude     # install rendered Claude definitions only (default)
-   ./install-mac.sh --claude --devin
-   ./install-mac.sh /path/to/project --claude --devin
-   ```
-
-   Both scripts also symlink `hooks/hooks.json` to `settings.local.json` in the Claude directory whenever `.claude` is present, regardless of which `--claude`/`--devin` flags you pass.
-2. Rerun the installer after changing a canonical agent or skill. Claude definitions are rendered copies rather than symlinks, so they do not update automatically.
+   `install-wsl.sh` defaults the target to your WSL home directory (`~`) so the repo can live on a Windows-mounted drive while Devin's configuration is in the WSL filesystem. `install-mac.sh` takes an optional target directory argument (default: the parent of this repo).
+2. Merge `hooks/hooks.json` into the `hooks` key of your user-level Devin config if you want the alert hooks.
 3. Start a skill from inside the target project:
    ```
    /plan-task "Add payment retry logic to the checkout service"
@@ -326,20 +313,18 @@ This repo is intended to be cloned into your user profile as `~/.agents` (e.g. `
    ./uninstall-wsl.sh
    ```
 
-   `uninstall-mac.sh` and `uninstall-wsl.sh` remove Claude and/or Devin artifacts according to the same `--claude`/`--devin` flags as the installer. `uninstall-wsl.sh` defaults the target to `~` to match `install-wsl.sh`. `uninstall-windows.ps1` auto-detects both installations and takes no flags. All uninstallers also remove the managed hooks artifact.
+   `uninstall-wsl.sh` defaults the target to `~` to match `install-wsl.sh`. The uninstallers remove Devin copies of this repo's agents and skills; they never touch the canonical folders here or your Devin config.
 
 ---
 
 ## Models
 
-Canonical definitions use Devin CLI short names. The installers render a runtime-specific `model:` value for Claude Code while leaving the canonical Devin definition unchanged:
+Canonical definitions use Devin CLI short names:
 
-| Purpose | Devin CLI | Claude Code |
-|---------|-----------|-------------|
-| Deep reasoning and decisions | `opus` | `opus` |
-| Balanced senior review | `sonnet` | `sonnet` |
-| Fast, cost-efficient checks | `swe` | `haiku` |
+| Purpose | Devin CLI |
+|---------|-----------|
+| Deep reasoning and decisions | `opus` |
+| Balanced senior review | `sonnet` |
+| Fast, cost-efficient checks | `swe` |
 
-`opus` and `sonnet` are shared aliases. `swe` is Devin-specific and maps to Claude Code's fast `haiku` tier. The mapping is explicit and installation fails for an unmapped model, so a new alias cannot silently produce an invalid Claude definition.
-
-Keep model names in canonical `model:` frontmatter valid for Devin CLI. When adding a model outside `opus`, `sonnet`, or `swe`, add and document its Claude mapping in both installers after confirming that each runtime supports the intended target.
+Keep model names in `model:` frontmatter valid for Devin CLI.

@@ -51,9 +51,9 @@ Wrap each document:
 </documents>
 ```
 
-**Quote grounding:** for long-document tasks, ask Claude to quote the relevant passages first, before carrying out the task — quotes in `<quotes>` tags, then the answer in `<info>` tags. This cuts through the noise and anchors the answer in the source.
+**Quote grounding:** for long-document tasks, ask the model to quote the relevant passages first, before carrying out the task — quotes in `<quotes>` tags, then the answer in `<info>` tags. This cuts through the noise and anchors the answer in the source.
 
-**Cache-stability ordering.** Brevity is not the cost lever — cache stability is. Keep stable content (instructions, tool definitions, domain rules, reusable strategies) in the cacheable prefix and volatile content (state, retrieved chunks, the query) after it; interleaving volatile material into stable sections invalidates the cached prefix on every call. ACE (2510.04618) served 91.8% of input tokens from KV cache, an 82.6% billed-input reduction (GPT-5.1 API accounting; Claude prompt-caching mechanics differ — the ordering principle holds).
+**Cache-stability ordering.** Brevity is not the cost lever — cache stability is. Keep stable content (instructions, tool definitions, domain rules, reusable strategies) in the cacheable prefix and volatile content (state, retrieved chunks, the query) after it; interleaving volatile material into stable sections invalidates the cached prefix on every call. ACE (2510.04618) served 91.8% of input tokens from KV cache, an 82.6% billed-input reduction (GPT-5.1 API accounting; caching mechanics differ by provider — the ordering principle holds).
 
 ## 3. Lexical overlap and re-injection
 
@@ -64,11 +64,11 @@ NoLiMa (2502.05167) measured long-context retrieval with **zero lexical overlap*
 | Model (as tested, 2025) | Claimed length | Effective length | Base → 32K score |
 |---|---|---|---|
 | GPT-4o | 128K | 8K | 99.3% → 69.7% |
-| Claude 3.5 Sonnet | 200K | 4K | 87.5% → 29.8% |
+| Earlier-generation model | 200K | 4K | 87.5% → 29.8% |
 | Llama 3.3 70B | 128K | 2K | 97.3% → 42.7% |
 | Gemini 1.5 Pro | 2M | 2K | 92.6% → 48.2% |
 
-Current Claude ships a 1M-token window with context awareness, so don't read these rows as a hard "design for 2–8K" ceiling. The surviving rules:
+Current models ship windows of 1M tokens with context awareness, so don't read these rows as a hard "design for 2–8K" ceiling. The surviving rules:
 
 - **Ensure lexical overlap**: repeat key query terms in relevant knowledge sections; use section headers in the vocabulary of likely questions.
 - **Re-inject at decision points**: for instructions that must hold across a long session, event-driven reminders at decision points beat one-time placement (OpenDev 2603.05344). Placement helps; re-injection works.
@@ -154,8 +154,8 @@ A prompt-optimized single agent beats naive multi-agent debate at equivalent tok
 
 Three techniques for work that outlives one context window (Anthropic context-engineering guidance):
 
-1. **Compaction** — summarize near the limit and reinitialize. Danger: "overly aggressive compaction can result in the loss of subtle but critical context." Tune for maximum recall first, then precision. Often better: prefer a fresh context plus filesystem state discovery over compaction — current Claude is highly effective at reconstructing state from progress files, test lists, and git logs, given prescriptive restart steps.
-2. **Structured note-taking / agentic memory** — persist notes outside the window and pull them back later. One lesson per file with a one-line summary (snippets.md #16). **Reason before retrieving:** decompose the goal into sub-goals and query memory on those, and key entries by task + situational state, not the raw instruction string — JARVIS-1 (2311.05997) found reasoning-before-retrieval materially improves which past experiences get pulled.
+1. **Compaction** — summarize near the limit and reinitialize. Danger: "overly aggressive compaction can result in the loss of subtle but critical context." Tune for maximum recall first, then precision. Often better: prefer a fresh context plus filesystem state discovery over compaction — current models are highly effective at reconstructing state from progress files, test lists, and git logs, given prescriptive restart steps.
+2. **Structured note-taking / agentic memory** — persist notes outside the window and pull them back later. One lesson per file with a one-line summary. **Reason before retrieving:** decompose the goal into sub-goals and query memory on those, and key entries by task + situational state, not the raw instruction string — JARVIS-1 (2311.05997) found reasoning-before-retrieval materially improves which past experiences get pulled.
 3. **Subagent isolation** — specialized subagents handle focused tasks in clean context windows and return only a condensed, distilled summary sized per the subagent-dispatch skill's norm; the detailed search context stays isolated in the subagent.
 
 **State reconstruction (multi-turn template).** For long conversations, reconstruct minimal state each turn instead of replaying history: a compact `<conversation_state>` block holding identity, workflow position, collected fields, and pending actions. Token growth stays linear instead of exponential, and early-turn decisions survive verbatim instead of via lossy recall.

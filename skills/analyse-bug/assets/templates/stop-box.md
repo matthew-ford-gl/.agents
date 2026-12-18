@@ -2,7 +2,7 @@
 ROOT CAUSE CONFIRMED — {bug description}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Classification: {CODE | CONFIG | DATA | DEPLOYMENT}
+Classification: {CODE | CONFIG | DATA | DEPLOYMENT | ENVIRONMENT}
 Confidence:     {%} ({evidence level})
 Components:     {list}
 

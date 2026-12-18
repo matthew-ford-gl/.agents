@@ -82,8 +82,8 @@ def run_scenario(scenario):
                         page.pdf(path=step["path"])
                         res["path"] = step["path"]
                     elif action == "axtree":
-                        snapshot = page.accessibility.snapshot()
-                        Path(step["path"]).write_text(json.dumps(snapshot, indent=2))
+                        snapshot = page.locator("body").aria_snapshot()
+                        Path(step["path"]).write_text(snapshot, encoding="utf-8")
                         res["path"] = step["path"]
                     elif action == "evaluate":
                         res["result"] = page.evaluate(step["script"])

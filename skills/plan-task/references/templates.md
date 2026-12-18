@@ -71,7 +71,7 @@ The following plan has been through a full persona debate and has been accepted 
 human. Treat it as the output of Orchestrator step 3. Resume the workflow at step 4 (fan out
 plan-stage reviewers) and proceed through to PR.
 
-PROJECT CONTEXT: AGENTS.md, .claude/CLAUDE.md, and matched .context/ files were already loaded
+PROJECT CONTEXT: AGENTS.md and matched .context/ files were already loaded
 and `Sync-AgentContext` was handled by plan-task Phase 0 — skip the step 0 and step 2 reloads.
 
 TASK:

@@ -129,7 +129,10 @@ def main():
     )
 
     if not args.execute and not is_read:
-        print(json.dumps({"command": command, "execute": False}, indent=2))
+        preview = {"command": command, "execute": False}
+        if args.content_file:
+            preview["content"] = args.content_file.read_text(encoding="utf-8")
+        print(json.dumps(preview, indent=2))
         if body_file:
             Path(body_file).unlink(missing_ok=True)
         return

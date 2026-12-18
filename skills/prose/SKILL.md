@@ -1,26 +1,14 @@
 ---
 name: prose
 description: >-
-  Drafts, edits, and reviews prose to remove the AI tells a model cannot see in
-  its own writing — measured detection signals, not intuition: structural rhythm
-  first (sentence-length variance, information density, discourse order), a
-  reader-job type router second (narrative, expository, persuasive, marketing,
-  expressive, announcement), the surface kill-list third (banned phrases,
-  em-dash overuse, hollow openers, hedging), with optional private voice
-  profiles and a phased interactive review for longer pieces. Use whenever prose
-  for human readers is written, drafted, edited, or reviewed — blog posts,
-  announcements, docs, emails, READMEs — when text needs humanizing, sounds
-  robotic, or must match a specific person's voice. Not for: wording prompts or
-  system-prompt text (use prompt-craft), converting markdown for platforms
-  like Slack or Notion (use penman), or writing code, comments, docstrings, or
-  API reference docs.
-when_to_use: >-
-  edit this to sound human, humanize this text, make this not sound like AI,
-  this sounds robotic or corporate, review my writing, this reads like ChatGPT
-  wrote it, tighten this prose, remove the AI tells, write or polish this blog
-  post, announcement, draft, or email, write this in my voice, make this sound
-  like me, does this sound like me. Not for writing a prompt, formatting for
-  Slack or Notion, or code, comments, and docstrings.
+  Draft, edit, and review prose to remove the AI tells a model cannot see in its
+  own writing, using measured signals: structural rhythm first, a reader-job
+  type router second, the surface kill-list third, with optional private voice
+  profiles. Use when asked to humanize text, fix writing that sounds robotic or
+  like AI, review or tighten prose, write or polish a blog post, announcement,
+  doc, email, or README, or write in my voice. Not for: wording prompts (use
+  prompt-craft), Slack or Notion formatting (use penman), or code, comments,
+  docstrings, or API reference docs.
 model: sonnet
 ---
 
@@ -64,10 +52,6 @@ Voice profiles are private and live outside this skill. Resolve one in order:
 3. The user profile directory under `.agents/writing-voices/<name>.md` — on Windows `%USERPROFILE%\.agents\writing-voices\<name>.md`, on macOS/Linux `~/.agents/writing-voices/<name>.md`. "my voice" / "me" resolves to the author's own profile there.
 
 If none resolves, say so and offer to author one from `voices/_template.md` in this skill directory — don't invent a voice. Once resolved, load the profile and apply its register ladder and patterns *after* the core rules and surface pass.
-
-### Drafting long-form (Claude-only)
-
-For drafting long-form or voiced prose from scratch on Claude Code, consider routing the draft to a stronger model and running the EDIT pass locally. See `references/fable-drafting.md` in this skill directory (labeled Claude-specific; skip on other hosts).
 
 ---
 

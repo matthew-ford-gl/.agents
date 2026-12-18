@@ -51,9 +51,9 @@ This is the canonical home of the few-shot evidence. The SKILL.md table repeats 
 | Purpose of examples | Count | Evidence the branch rests on |
 |---|---|---|
 | **Format anchoring** — output schema, project house style, terminology, tone | **1–2** (often 1) | CL4SE 2602.23047 RQ3: 1-shot definitive optimum, monotonic decline, 5-shot falls below zero-shot; RQ2: 1–2 optimal, 3–5 degrade; ALICE 2603.20433: single example produces the full format-compliance jump — directional support only (audio-language models, format-constrained audio tasks) |
-| **Boundary definition** — what counts as correct vs incorrect | **2, paired** (one positive + one negative; never negative-only) | CL4SE RQ5: 2-shot mixed (correct + overfit) optimal for all five models tested, positive-only beats negative-only; Anthropic Opus 4.8 guidance: positive examples beat negative instructions for length/tone |
+| **Boundary definition** — what counts as correct vs incorrect | **2, paired** (one positive + one negative; never negative-only) | CL4SE RQ5: 2-shot mixed (correct + overfit) optimal for all five models tested, positive-only beats negative-only |
 | **Edge-case and judgment coverage** — review, assessment, classification with nuanced criteria | **3–5, each covering a DIFFERENT case** | CL4SE RQ4: monotonic gain 0→5 shots with no redundancy-induced degradation — each shot adds a new discussion pattern or edge case; Anthropic S2: "Include 3–5 examples" with the Diverse quality ("cover edge cases"); MOF 2504.06969: formatting diversity across 5 examples cuts style-induced brittleness by up to 46% |
-| **Reasoning-pattern demonstration** — prescribing a reasoning format | **≥1 mandatory, 1–2 typical, reasoning inside the example** | Chain-of-Draft 2502.18600: zero-shot collapse without exemplars (numbers: porting.md); CL4SE RQ2: interpreted examples beat bare pairs; Anthropic S2: `<thinking>` tags inside few-shot examples show the reasoning pattern |
+| **Reasoning-pattern demonstration** — prescribing a reasoning format | **≥1 mandatory, 1–2 typical, reasoning inside the example** | Chain-of-Draft 2502.18600: zero-shot collapse without exemplars ; CL4SE RQ2: interpreted examples beat bare pairs; Anthropic S2: `<thinking>` tags inside few-shot examples show the reasoning pattern |
 
 Caveats — state these alongside the table whenever you add examples:
 
@@ -66,9 +66,9 @@ Caveats — state these alongside the table whenever you add examples:
 
 Order rationale before answer: a schema with `final_answer` before the reasoning field cripples accuracy — in VISTA (2603.18388), GEPA dropped from 23.81% to 13.50% from that one wrong ordering, because the answer field was committed before reasoning could influence it.
 
-On thinking-enabled Claude, deliberation happens in thinking blocks, so keep output rationale fields brief and task-level — `evidence`, `quotes`, `justification` — and never phrase them as "transcribe your thinking" or "show your reasoning step by step", which triggers `reasoning_extraction` refusals on Fable 5 (claude-models.md).
+On thinking-enabled models, deliberation happens in thinking blocks, so keep output rationale fields brief and task-level — `evidence`, `quotes`, `justification` — and never phrase them as "transcribe your thinking" or "show your reasoning step by step",, which can trigger reasoning-extraction refusals.
 
-For strict formats prefer structured outputs or a tool with an enum field over prose instructions (claude-models.md, prefill migration).
+For strict formats prefer structured outputs or a tool with an enum field over prose instructions.
 
 ## 5. Progressive escalation ladder
 

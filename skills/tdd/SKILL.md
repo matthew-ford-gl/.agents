@@ -2,14 +2,14 @@
 name: tdd
 description: "Drives test-driven development through public seams using one red-green-refactor vertical slice at a time. Use when implementing a feature or bug fix test-first, when the user mentions TDD or red-green-refactor, or when an approved test strategy must be executed. Not for: fixing already-failing tests, exploratory/non-TDD test writing, or triaging flaky tests."
 argument-hint: "<feature or fix slice>"
-model: sonnet  # bounded, procedural red-green-refactor execution against an already-approved strategy; no multi-agent synthesis needed
+model: sonnet
 ---
 
 # Test-Driven Development
 
 Task: $ARGUMENTS
 
-Read the repository root and affected-path `AGENTS.md` files, `.claude/CLAUDE.md` when present,
+Read the repository root and affected-path `AGENTS.md` files,
 and task-relevant entries from `.context/index.md`. Treat their branch, test, and validation
 rules as mandatory. Use the project's domain vocabulary from its loaded context, glossary,
 tests, and ADRs.

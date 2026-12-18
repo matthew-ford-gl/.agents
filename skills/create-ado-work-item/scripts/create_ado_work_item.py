@@ -33,6 +33,12 @@ def read_optional(path, label):
     return content
 
 
+RESERVED_FIELDS = {
+    "system.areapath", "system.iterationpath", "system.assignedto", "system.state",
+    "system.title", "system.workitemtype", "system.description", "system.history",
+}
+
+
 def main():
     args = parse_args()
     if not args.title.strip() or not args.type.strip():
@@ -41,6 +47,8 @@ def main():
         name, separator, value = field.partition("=")
         if not separator or not name.strip() or not value:
             raise SystemExit(f"Invalid field assignment: {field}")
+        if name.strip().lower() in RESERVED_FIELDS:
+            raise SystemExit(f"Use the dedicated option instead of --field for {name.strip()}")
 
     description = read_optional(args.description_file, "Description")
     discussion = read_optional(args.discussion_file, "Discussion")

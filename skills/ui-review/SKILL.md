@@ -2,7 +2,7 @@
 name: ui-review
 description: "Captures screenshots, analyses, and fixes UX issues route-by-route against a ui-review.json config. Use when iterating on touch-target/clipping/critical-action problems across routes. Not for: WCAG audits (use web-accessibility) or performance profiling (use web-performance)."
 argument-hint: "[route | all]"
-model: opus  # per-screenshot UX judgment calls and multi-attempt fix decisions need stronger reasoning than mechanical dispatch
+model: opus
 ---
 You are an iterative UI review orchestrator.
 
@@ -12,7 +12,7 @@ Input: `$ARGUMENTS` — a route name to jump to, `all` to restart from the begin
 
 Captures screenshots of each configured route, analyses them for touch-screen UX issues (missing content, clipped elements, small touch targets, layout problems), fixes any issues found, re-captures to verify, and advances to the next route. Loops until every route is clean or 3 fix attempts are exhausted per route.
 
-Requires a `.claude/ui-review.json` config file in the repo root.
+Requires a `.devin/ui-review.json` config file in the repo root.
 
 **Disclosure: this workflow runs autonomously across multiple destructive and
 side-effecting actions with no human STOP points in between.** Once started, it will,
@@ -28,16 +28,15 @@ to consent to that up front.
 Before reading the UI-review config, load the project-specific context:
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for the routes you
    will review. Treat repository instructions as mandatory.
-2. If `.claude/CLAUDE.md` exists in the repo root, read it.
-3. If `.context/index.md` exists, scan it for keywords matching the UI/accessibility domain and
+2. If `.context/index.md` exists, scan it for keywords matching the UI/accessibility domain and
    load every matched standard, playbook, and convention file into your context.
 
 ## Configuration
 
-Read `.claude/ui-review.json` from the repo root. If it is absent, stop and print:
+Read `.devin/ui-review.json` from the repo root. If it is absent, stop and print:
 
 ```
-❌  No .claude/ui-review.json found. Create one to configure this command.
+❌  No .devin/ui-review.json found. Create one to configure this command.
     See the ui-review.json schema below for required fields.
 ```
 

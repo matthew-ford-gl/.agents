@@ -13,9 +13,8 @@ allowed-tools:
 Before reviewing, load the project-specific context if it has not already been passed:
 
 1. Read the repository root `AGENTS.md` and any nearer `AGENTS.md` files for affected paths.
-2. Read `.claude/CLAUDE.md` when present.
-3. Scan `.context/index.md` for standards, playbooks, compatibility policies, and conventions matching the changed domain.
-4. Locate versioning policy, support windows, deprecation rules, API specifications, schemas, changelogs, migration guides, and compatibility tests.
+2. Scan `.context/index.md` for standards, playbooks, compatibility policies, and conventions matching the changed domain.
+3. Locate versioning policy, support windows, deprecation rules, API specifications, schemas, changelogs, migration guides, and compatibility tests.
 
 If no explicit compatibility policy exists, identify that uncertainty and apply the compatibility dimensions in this review. If the project does not contain the named context files, continue with the available repository evidence. Do not assume an internal-looking symbol is public without consumer evidence.
 
