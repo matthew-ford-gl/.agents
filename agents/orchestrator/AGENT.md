@@ -68,6 +68,25 @@ strategic decision has already been debated and accepted by the human. In this c
 
 All other steps run according to the resulting complexity classification.
 
+## Ship execution session
+
+When started from a `ship` handoff (`execution-state.md` in the plan's work directory, see `ship`
+section 4), the plan is already accepted: run in pre-approved mode and treat that file as the
+resume point, skipping tickets it marks done. Keep the parent thin, because everything it reads is
+re-sent every turn:
+
+- Steps 1-2: take scope, detection flags and standards paths from the plan and state file. Do not
+  read source files or standards into the parent; delegate staging in step 2b to a child that
+  returns only the staged paths.
+- Step 6: after each ticket, append at most 3 lines to `execution-state.md` (ticket, result,
+  commit) and drop the implementer's report from working context.
+- Steps 4, 7b, 8: every reviewer writes its full response to a file and returns at most 10 lines
+  with a `VERDICT: APPROVED|BLOCKED` first line. Read only that line unless BLOCKED, then read
+  the cited findings.
+- Step 7a: any gate command expected to exceed 10 minutes runs in a child that returns pass/fail,
+  the log path and failing test names only.
+- The "context is heavy" stop in Multi-PR plans still applies at a stage boundary.
+
 ## Multi-PR (staged) plans
 
 When the accepted plan splits delivery into stages or stacked PRs, run steps 4-5 once over the
