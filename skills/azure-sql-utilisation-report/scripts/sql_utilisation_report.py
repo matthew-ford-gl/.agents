@@ -257,25 +257,36 @@ def collect(args, sub):
 
 
 CSS = """
-body{font:14px/1.45 Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f9;color:#1d2433}
-header{background:#12294d;color:#fff;padding:22px 32px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.8}
-main{padding:24px 32px;max-width:1300px;margin:auto}section{background:#fff;border-radius:8px;padding:18px 22px;margin-bottom:22px;box-shadow:0 1px 3px #0002}
-h2{margin:0 0 10px;font-size:17px}table{border-collapse:collapse;width:100%}th,td{padding:6px 10px;border-bottom:1px solid #e5e9f0;text-align:left;vertical-align:top}
-th{background:#eef2f7;font-size:12px;text-transform:uppercase;letter-spacing:.03em}small{color:#667}
-.bar{position:relative;background:#e8ecf2;border-radius:4px;height:18px;min-width:120px}.bar .fill{height:100%;border-radius:4px}
-.bar span{position:absolute;left:6px;top:0;font-size:12px;line-height:18px;font-weight:600}
-.ok{color:#1a7f37}.fill.ok{background:#9fdcae}.warn{color:#9a6700}.fill.warn{background:#f2cc60}.bad{color:#c62828;font-weight:600}.fill.bad{background:#ef8a8a}
-td.h{text-align:center;font-weight:600}td.h.ok{background:#dff3e4;color:#1a7f37}td.h.warn{background:#fbefc7;color:#9a6700}td.h.bad{background:#f8d4d4;color:#c62828}td.nodata{background:#ddd;color:#777}
-.pill{padding:5px 10px;border-radius:6px;margin:2px 0}.pill.bad{background:#f8d4d4;color:#8a1c1c}.pill.warn{background:#fbefc7;color:#6f4e00}
-.pill.ok{background:#dff3e4}.pill.info{background:#dde9fb;color:#1c3d73}
-.note{background:#fff8e1;border-left:4px solid #f2b705;padding:10px 14px;margin:8px 0;border-radius:4px}.crit{background:#fdecec;border-left-color:#c62828}
-.good{background:#e9f7ee;border-left-color:#1a7f37}
-input{padding:6px 10px;width:300px;margin-bottom:8px;border:1px solid #bbc;border-radius:4px}.scroll{max-height:520px;overflow:auto}th.s{cursor:pointer}
+:root{color-scheme:dark}
+body{font:14px/1.45 Segoe UI,Arial,sans-serif;margin:0;background:#0f1419;color:#e1e6ee}
+header{background:#0b1f3d;color:#fff;padding:22px 32px;border-bottom:1px solid #26364d}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.75}
+main{padding:24px 32px;max-width:1300px;margin:auto}section{background:#171d26;border:1px solid #232c38;border-radius:8px;padding:18px 22px;margin-bottom:22px}
+h2{margin:0 0 10px;font-size:17px;color:#fff}table{border-collapse:collapse;width:100%}th,td{padding:6px 10px;border-bottom:1px solid #263040;text-align:left;vertical-align:top}
+th{background:#202938;color:#aeb9c9;font-size:12px;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0}small{color:#8b97a8}
+.bar{position:relative;background:#2a3444;border-radius:4px;height:18px;min-width:120px}.bar .fill{height:100%;border-radius:4px}
+.bar span{position:absolute;left:6px;top:0;font-size:12px;line-height:18px;font-weight:600;color:#fff;text-shadow:0 0 3px #000}
+.ok{color:#4ade80}.fill.ok{background:#1f8a4c}.warn{color:#fbbf24}.fill.warn{background:#b7791f}.bad{color:#f87171;font-weight:600}.fill.bad{background:#c53030}
+td.h{text-align:center;font-weight:600}td.h.ok{background:#12301f;color:#4ade80}td.h.warn{background:#3a2e0e;color:#fbbf24}td.h.bad{background:#401818;color:#f87171}td.nodata{background:#2a3038;color:#8b97a8}
+.pill{padding:5px 10px;border-radius:6px;margin:2px 0}.pill.bad{background:#401818;color:#fca5a5}.pill.warn{background:#3a2e0e;color:#fde68a}
+.pill.ok{background:#12301f;color:#86efac}.pill.info{background:#15294a;color:#93c5fd}
+.note{background:#2b2410;border-left:4px solid #d69e0b;padding:10px 14px;margin:8px 0;border-radius:4px}.crit{background:#3a1717;border-left-color:#ef4444}
+.good{background:#12301f;border-left-color:#22c55e}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+input,select{padding:6px 10px;background:#0f1419;color:#e1e6ee;border:1px solid #34425a;border-radius:4px}input{width:260px}
+.scroll{max-height:560px;overflow:auto}th.s{cursor:pointer}th.s:hover{color:#fff}#cnt{color:#8b97a8}
 """
 JS = """
-function flt(){var q=document.getElementById('f').value.toLowerCase();document.querySelectorAll('#t tbody tr').forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>=0?'':'none'})}
+function flt(){
+ var q=document.getElementById('f').value.toLowerCase(),sv=document.getElementById('fs').value,pl=document.getElementById('fp').value,
+ mn=parseFloat(document.getElementById('ff').value)||0,jr=document.getElementById('fj').value,n=0;
+ document.querySelectorAll('#t tbody tr').forEach(function(r){var c=r.cells,nm=c[1].textContent,
+  ok=(!q||r.textContent.toLowerCase().indexOf(q)>=0)&&(!sv||c[0].textContent===sv)&&(!pl||c[2].textContent===pl)&&(parseFloat(c[5].dataset.v)>=mn)&&
+  (!jr||(jr==='j'?/_journal$/i.test(nm):!/_journal$/i.test(nm)));
+  r.style.display=ok?'':'none';if(ok)n++});
+ document.getElementById('cnt').textContent=n+' shown'}
 document.querySelectorAll('#t th').forEach(function(h,i){h.onclick=function(){var b=document.querySelector('#t tbody'),rs=Array.prototype.slice.call(b.rows),d=h.dir=-(h.dir||-1);
 rs.sort(function(x,y){var a=x.cells[i],c=y.cells[i],av=a.dataset.v,cv=c.dataset.v;return (av?av-cv:a.textContent.localeCompare(c.textContent))*d*-1});rs.forEach(function(r){b.appendChild(r)})}});
+flt();
 """
 
 
@@ -359,6 +370,15 @@ def render(args, sub, pool_rows, sa_rows, db_rows, now):
                 f"<td data-v='{d['fill'] or 0:.2f}'>{fill}</td></tr>")
     db_t = "".join(db_tr(d) for d in dbs)
 
+    opt = lambda vals: "".join(f'<option value="{e_(v)}">{e_(v)}</option>' for v in sorted(set(vals)) if v)
+    filters = ('<div class="filters"><input id="f" placeholder="Search name, server, pool..." oninput="flt()">'
+               f'<select id="fs" onchange="flt()"><option value="">All servers</option>{opt(d["server"] for d in dbs)}</select>'
+               f'<select id="fp" onchange="flt()"><option value="">All pools</option>{opt(d["pool"] for d in dbs)}</select>'
+               '<select id="ff" onchange="flt()"><option value="0">Any fill</option><option value="50">50%+ full</option>'
+               f'<option value="{args.sto_warn:.0f}">{args.sto_warn:.0f}%+ full</option><option value="{args.sto_bad:.0f}">{args.sto_bad:.0f}%+ full</option></select>'
+               '<select id="fj" onchange="flt()"><option value="">Data + journal</option><option value="d">Data only</option><option value="j">Journal only</option></select>'
+               '<span id="cnt"></span></div>')
+
     wr = "".join(f"<tr><td>{e_(w['time'][:16])}Z</td><td>{label(e)}</td><td>{e_(w['caller'])}</td></tr>"
                  for e in pool_rows + sa_rows for w in e["writes"])
     wr_sec = (f"<section><h2>Configuration writes in the window</h2><table><tr><th>Time</th><th>Resource</th><th>Caller</th></tr>{wr}</table>"
@@ -377,7 +397,7 @@ CPU: {args.days} days at 5-min samples · saturation = {args.cpu_hi:.0f}%+ ({arg
 <section><h2>Daily peak CPU %</h2><table><tr><th>Resource</th>{heat_h}</tr>{heat}</table><p><small>Grey 0* = day reads exactly 0% (likely missing data). Days are UTC; first and last may be partial.</small></p></section>
 {wr_sec}
 <section><h2>Storage by pool</h2><table><tr><th>Pool</th><th>Databases</th><th>Used now / max</th><th>Fill</th><th>Window peak</th><th>Sum of DB max sizes</th><th>Peak workers / sessions</th></tr>{sto or '<tr><td colspan=7>No pools.</td></tr>'}</table></section>
-<section><h2>Storage by database ({len(dbs)} databases, sorted by % of own max size)</h2><input id="f" placeholder="Filter (name, server, pool)..." oninput="flt()"><div class="scroll"><table id="t"><thead><tr><th class="s">Server</th><th class="s">Database</th><th class="s">Pool</th><th class="s">Used (peak {args.db_days}d)</th><th class="s">Max</th><th class="s">Fill</th></tr></thead><tbody>{db_t}</tbody></table></div></section>
+<section><h2>Storage by database ({len(dbs)} databases, sorted by % of own max size)</h2>{filters}<div class="scroll"><table id="t"><thead><tr><th class="s">Server</th><th class="s">Database</th><th class="s">Pool</th><th class="s">Used (peak {args.db_days}d)</th><th class="s">Max</th><th class="s">Fill</th></tr></thead><tbody>{db_t}</tbody></table></div></section>
 </main><script>{JS}</script></body></html>"""
 
 
