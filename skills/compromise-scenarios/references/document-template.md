@@ -25,7 +25,7 @@ Contents: [Top of file](#top-of-file) | [Sections 1 to 6](#sections-1-to-6) | [S
 
 ## Sections 1 to 6
 
-Section 1 is fixed text: copy it verbatim from the last produced document, or from this block.
+Section 1 is fixed text: copy it verbatim from this block.
 
 ```markdown
 ## 1. How to read this document
@@ -36,15 +36,15 @@ Section 1 is fixed text: copy it verbatim from the last produced document, or fr
 | --- | --- |
 | Holds | A control exists in code or infrastructure and limits the damage as described. |
 | Partial | A control exists but has a hole, or only works under conditions we cannot prove. |
-| Gap | No mechanism exists. Recovery is manual, fleet-wide, or impossible without a code change. |
+| Gap | No mechanism exists. Recovery is manual, estate-wide, or impossible without a code change. |
 
 **Severity** combines impact and reach:
 
 | Severity | Meaning |
 | --- | --- |
-| Critical | Fleet-wide or multi-tenant compromise with no clean recovery. |
-| High | Multi-site or multi-tenant exposure with costly recovery. |
-| Medium | Single-site exposure, or a strong control is missing. |
+| Critical | Every customer, tenant, site or device is affected, with no clean recovery. |
+| High | Many customers, tenants, sites or devices are affected, with costly recovery. |
+| Medium | One customer, tenant, site or device is affected, or a strong control is missing. |
 | Low | Limited value to an attacker. |
 
 **Evidence labels** used throughout:
@@ -68,11 +68,11 @@ flowchart LR
     A["<component>"] -->|"<role or credential>"| B{{"<vault or store>"}}
 ```
 
-Trust anchors, in the direction the client trusts:
+Trust anchors, as the verifying side sees them:
 
-| Direction | Trust anchor | Where the private half lives | Where the public half lives | Evidence |
+| Relationship | Trust anchor | Where the secret or private key lives | Where verifiers hold it | Evidence |
 | --- | --- | --- | --- | --- |
-| <who trusts whom> | <key, token or cert> | <store> | <where verifiers hold it> | Code: `<file>` |
+| <who trusts whom, and for what> | <key, token, certificate or shared secret> | <store and identity that can use it> | <public key, certificate store or copy of the secret> | Code: `<file>` |
 
 Properties worth keeping in mind:
 
@@ -100,10 +100,10 @@ These are the reasons a single compromise is usually worse than it looks.
 
 ## 6. What a valid credential lets an attacker do
 
-### 6.1 <Primary credential, for example a valid signature, token or key>
+### 6.1 <Primary credential, for example a valid signature, session token, API key or cloud identity>
 
-<The checks the victim applies, then a table of what an accepted credential can do per platform, then the delivery
-path the attacker also needs.>
+<The checks the receiving side applies, then a table of what an accepted credential can do per role or platform, then
+the path the attacker also needs to use it (network reach, a delivery channel, a second credential).>
 
 ### 6.2 <Second credential type, if any>
 
@@ -208,20 +208,15 @@ A plan is not an answer until it has been exercised in a non-production environm
 
 ## 13. Maintenance
 
-Review this document when any of the following changes: <the files and settings that would invalidate it>. Every gap
-closed should be removed from the register and the scenario text updated with the new answer status. Update the review
-date at the top when the claims have been re-checked against source.
+Review this document when any of the following changes: <the files and settings that would invalidate it>. When a gap
+is closed, set its status to Done (or Accepted) in the register and update the scenario text with the new answer
+status; never delete or reuse a gap ID. Update the review date at the top when the claims have been re-checked against
+source.
 ```
 
-## Rules the checker enforces
+## Checking the result
 
-- One H1, first in the file; the top blockquote has the three bold labels and an ISO review date.
-- Exactly the 13 H2 headings, numbered `N. Title`, in order.
-- The table columns in sections 2, 3, 4, 7, 9, 11 and 12 match the columns above, with at least one row each.
-- Section 2 has a mermaid block; section 5 and 10 and 8 are numbered lists; section 6 has `### 6.n` subsections.
-- Every scenario has the status line and all labels in order (the last one is exempt from labels); index and sections
-  agree; scenarios run S0, S1, ... without gaps.
-- Gap IDs are unique, use valid severity, type and status values, and reference real scenarios. Every gap appears in
-  some scenario's `Gaps` line and every `G-nn` in the text exists in the register. Each item in section 10 names a gap.
-- Every `blocked` step in section 8 names a gap.
-- Anchor links point at real headings.
+Run `scripts/check_structure.py` on the finished document. It reports each rule that is broken with the section or
+scenario, and is the authority on the structure: headings, table columns, scenario labels and their order, index
+agreement, gap and scenario cross-references, and anchor links. The rules in this file and the checker are meant to be
+identical; when they disagree, fix this file to match the checker.

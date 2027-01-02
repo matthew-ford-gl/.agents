@@ -45,7 +45,7 @@ SCENARIO_LABELS = [
 OPTIONAL_LABEL = "Interim runbook"
 
 TABLES = {
-    2: ["Direction", "Trust anchor", "Where the private half lives", "Where the public half lives", "Evidence"],
+    2: ["Relationship", "Trust anchor", "Where the secret or private key lives", "Where verifiers hold it", "Evidence"],
     3: ["Secret or key", "Purpose", "Used by", "Usable by today", "Rotation today"],
     4: ["Control", "Evidence", "Effect"],
     7: ["ID", "Scenario", "Status", "Severity"],
@@ -120,7 +120,7 @@ def find_tables(lines, start, end):
     return tables
 
 
-def check_table(number, tables, start_label):
+def check_table(number, tables):
     want = TABLES[number]
     for header, rows in tables:
         if header == want:
@@ -142,6 +142,9 @@ def main():
 
     lines, body, headings = parse(path)
     text = "\n".join(lines)
+    if not headings:
+        err("The document has no headings")
+        return finish()
 
     h1 = [h for h in headings if h[1] == 1]
     if len(h1) != 1:
@@ -149,7 +152,8 @@ def main():
     elif headings[0][1] != 1:
         err("The H1 must be the first heading")
 
-    top = "\n".join(lines[: h1[0][0] if not h1 else headings[1][0] if len(headings) > 1 else len(lines)])
+    first_h2 = next((h[0] for h in headings if h[1] == 2), len(lines))
+    top = "\n".join(lines[:first_h2])
     for label in ("Deliverable type", "Companion documents", "Last reviewed against source"):
         if f"**{label}:**" not in top:
             err(f"Top blockquote is missing '**{label}:**'")
@@ -192,12 +196,12 @@ def main():
     s, e = ranges[2]
     if not any(l.startswith("```mermaid") for l in lines[s:e]):
         err("Section 2 must contain a mermaid diagram")
-    check_table(2, find_tables(lines, s, e), "trust map")
+    check_table(2, find_tables(lines, s, e))
 
     # Sections 3, 4
     for n in (3, 4):
         s, e = ranges[n]
-        check_table(n, find_tables(lines, s, e), str(n))
+        check_table(n, find_tables(lines, s, e))
 
     # Section 5
     if not re.search(r"^1\. ", sec_text(5), re.M):
@@ -214,7 +218,7 @@ def main():
 
     # Section 7
     s, e = ranges[7]
-    index_rows = check_table(7, find_tables(lines, s, e), "scenario index")
+    index_rows = check_table(7, find_tables(lines, s, e))
     scen_heads = [h for h in headings if h[1] == 3 and s <= h[0] < e]
     scen = []
     for idx_line, _, title in scen_heads:
@@ -278,8 +282,6 @@ def main():
         if opt and all(p is not None for p in positions):
             if not positions[5] < opt.start() < positions[6]:
                 err(f"S{num}: '**{OPTIONAL_LABEL}:**' must sit between 'Recovery today' and 'Fix direction'")
-        if num == 0 and "Compromised" in chunk_text and "S0" not in title and "S0" != f"S{num}":
-            pass
 
     # Section 8
     s8 = sec_text(8)
@@ -292,8 +294,9 @@ def main():
 
     # Section 9
     s, e = ranges[9]
-    gap_rows = check_table(9, find_tables(lines, s, e), "gap register")
+    gap_rows = check_table(9, find_tables(lines, s, e))
     gap_ids = []
+    gap_status = {}
     for row in gap_rows:
         if len(row) != 7:
             err(f"Section 9: row has {len(row)} cells, expected 7: {row[:1]}")
@@ -302,6 +305,7 @@ def main():
         if not re.match(r"^G-\d{2,}$", gid):
             err(f"Section 9: gap id '{gid}' must look like G-01")
         gap_ids.append(gid)
+        gap_status[gid] = status
         if sev not in SEVERITIES:
             err(f"{gid}: severity '{sev}' must be one of {SEVERITIES}")
         if typ not in GAP_TYPES:
@@ -323,7 +327,8 @@ def main():
             if g not in known:
                 err(f"S{num}: lists {g}, which is not in the gap register")
     for g in sorted(known - referenced):
-        err(f"{g}: in the gap register but no scenario lists it")
+        if gap_status.get(g) not in ("Done", "Accepted"):
+            err(f"{g}: in the gap register but no scenario lists it (only Done or Accepted gaps may be unreferenced)")
     for g in sorted(set(re.findall(r"\bG-\d+\b", text)) - known):
         err(f"{g} appears in the text but not in the gap register")
 
@@ -339,7 +344,7 @@ def main():
     # Sections 11, 12
     for n in (11, 12):
         s, e = ranges[n]
-        check_table(n, find_tables(lines, s, e), str(n))
+        check_table(n, find_tables(lines, s, e))
 
     # Section 13
     if len(sec_text(13).strip()) < 40:
@@ -347,7 +352,6 @@ def main():
 
     # Anchors
     slugs = {slug(t) for _, _, t in headings}
-    in_fence = False
     for line, fenced in body:
         if fenced or line.startswith("```"):
             continue
